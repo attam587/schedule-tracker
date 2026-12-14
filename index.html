@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule changes tracker – prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#dfe5ea;color:#16202c;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:#2357d6}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:430px;margin:0 auto;min-height:100vh;background:#f1f5f7;padding-bottom:92px;position:relative}
+.hd{display:flex;align-items:center;gap:10px;background:#fff;padding:16px 16px 12px;border-bottom:1px solid #e3e8ee;position:sticky;top:0;z-index:5}
+.hd-t{flex:1;min-width:0}
+.hd-s{font-size:13px;color:#5b6675}
+h1{font-size:24px;line-height:1.2;margin:2px 0 0;font-weight:700;letter-spacing:-.01em}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#f1f5f7;flex:none;position:relative}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn .dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:#a2490c;border:2px solid #fff}
+.demo{display:flex;align-items:center;gap:6px;font-size:12px;color:#4a5563;padding:6px 16px;background:#e6edf3;border-bottom:1px solid #dbe2ea}
+.demo svg{width:14px;height:14px}
+.demo.stale{background:#fffaeb;color:#7a2e0e;border-color:#fedf89}
+.demo.isdemo{background:#f4f3ff;color:#4a1fb8}
+.inl{color:inherit;font-weight:700;text-decoration:underline;padding:0;min-height:0;font-size:inherit}
+.pad{padding:16px}
+.banner{background:#fff1e3;border:1px solid #efc58f;border-radius:16px;padding:16px;color:#6b3307;margin-bottom:16px}
+.banner h2{display:flex;gap:8px;align-items:center;font-size:17px;margin:0 0 8px}
+.banner ul{margin:0 0 14px;padding:0;list-style:none;font-size:15px;line-height:1.45}
+.banner li{margin-bottom:4px}
+.banner li b{font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;font-weight:600;font-size:16px;text-align:center}
+.btn-orange{background:#a2490c;color:#fff}
+.btn-blue{background:#2357d6;color:#fff}
+.btn-ghost{background:#fff;border:1px solid #cfd8e1;color:#16202c}
+.btn-wide{width:100%}
+.big{display:flex;flex-direction:column;gap:3px;width:100%;background:#fff;border:1px solid #dbe2ea;border-radius:18px;padding:16px 18px;margin-bottom:12px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.big .top{display:flex;align-items:center;gap:12px}
+.big .bi{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;flex:none}
+.big .bi svg{width:24px;height:24px}
+.big.b1 .bi{background:#e8efff;color:#2357d6}
+.big.b2 .bi{background:#efe9ff;color:#5b3fc4}
+.big .chev{margin-left:auto;color:#8592a3}
+.bt{font-size:20px;font-weight:700;display:block}
+.bs{font-size:13.5px;color:#5b6675;display:block}
+.bn{margin-top:10px;font-size:14px;background:#f1f5f7;border-radius:10px;padding:9px 11px;color:#2b3644;line-height:1.4}
+.bn b{font-weight:600}
+.linkrow{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid #dbe2ea;border-radius:14px;padding:12px 14px;font-weight:600;font-size:15px;min-height:52px}
+.linkrow .chev{margin-left:auto;color:#8592a3}
+.seg{display:flex;background:#e3e9ef;border-radius:12px;padding:4px;margin:12px 16px 0}
+.seg button{flex:1;text-align:center;padding:8px 4px;border-radius:9px;font-weight:600;font-size:14px;color:#3d4957;min-height:40px}
+.seg button.on{background:#fff;color:#2357d6;box-shadow:0 1px 2px rgba(16,24,40,.14)}
+.dnav{display:flex;align-items:center;gap:8px;padding:12px 16px 4px}
+.dnav .lbl{flex:1;text-align:center;font-weight:700;font-size:16px;line-height:1.25}
+.dnav .lbl small{display:block;font-weight:500;font-size:12px;color:#5b6675}
+.nb{width:44px;height:44px;border-radius:12px;background:#fff;border:1px solid #dbe2ea;display:grid;place-items:center;flex:none}
+.todaybtn{font-size:14px;font-weight:600;color:#2357d6;background:#fff;border:1px solid #c9d6f5;border-radius:12px;padding:0 12px;min-height:44px;flex:none}
+.strip{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px 16px 4px}
+.strip button{background:#fff;border:1px solid #dbe2ea;border-radius:12px;text-align:center;padding:7px 0 6px;position:relative;min-height:56px}
+.strip .w{font-size:13px;display:block}
+.strip .n{font-size:20px;font-weight:700;display:block;line-height:1.2}
+.strip button.on{background:#2357d6;border-color:#2357d6;color:#fff}
+.strip .mk{position:absolute;top:-7px;right:-5px;border:2px solid #f1f5f7;box-sizing:content-box;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fef3f2;color:#b42318}
+.strip .mk svg{width:12px;height:12px}
+.strip button.on .mk{background:#fff}
+.list{padding:8px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.card{display:block;width:100%;background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:13px 15px}
+.r1{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.pills{display:flex;gap:4px;flex-wrap:wrap}
+.time{font-weight:600;font-size:15px;color:#2b3644}
+.was{font-weight:500;color:#93370d;font-size:13px}
+.ttl{font-size:17px;font-weight:600;margin-top:4px;line-height:1.3}
+.meta{font-size:14px;color:#5b6675;margin-top:3px;line-height:1.4}
+.src{font-size:12.5px;color:#5b6675;margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.srcb{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 6px;background:#eef2f6;color:#344054;letter-spacing:.02em}
+.see{margin-top:8px;font-size:14px;font-weight:600;color:#2357d6}
+.card.st-cancelled{border:2px dashed #d92d20;background:#fffbfa}
+.card.st-cancelled .ttl{text-decoration:line-through;text-decoration-thickness:1.5px}
+.card.st-changed{border:2px solid #f79009;background:#fffcf5}
+.card.st-check{border:2px dashed #7a5af8;background:#fbfaff}
+.card.career{background:#f7f9fb;border-style:dashed}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 9px 3px 7px;white-space:nowrap}
+.pill svg{width:14px;height:14px}
+.p-confirmed{background:#ecfdf3;color:#067647}
+.p-changed{background:#fffaeb;color:#93370d}
+.p-cancelled{background:#fef3f2;color:#b42318}
+.p-check{background:#f4f3ff;color:#5925dc}
+.p-online{background:#eff8ff;color:#175cd3}
+.p-holiday{background:#f2f4f7;color:#344054}
+.p-sample{background:#fdf2fa;color:#c11574}
+.p-due{background:#eef2f6;color:#2b3644}
+.p-urgent{background:#fef3f2;color:#b42318}
+.p-past{background:#f2f4f7;color:#667085}
+.p-career{background:#f2f4f7;color:#475467}
+.free{display:flex;align-items:center;gap:8px;font-size:13px;color:#5b6675;padding:0 4px}
+.free::before,.free::after{content:"";flex:1;border-top:1px dashed #b8c4d0}
+.note{font-size:13.5px;color:#4a5563;background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:10px 12px;line-height:1.45}
+.note.warn{background:#fffaeb;border-color:#fedf89;color:#7a2e0e}
+.note.info{background:#eff8ff;border-color:#b2ddff;color:#194185}
+.empty{text-align:center;color:#5b6675;padding:24px 12px;font-size:15px;background:#fff;border:1px dashed #cfd8e1;border-radius:16px}
+.wday{background:#fff;border:1px solid #dbe2ea;border-radius:16px;overflow:hidden}
+.wday-h{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:10px 14px;background:#f7f9fb;border-bottom:1px solid #e3e8ee;font-weight:700;font-size:15px;min-height:46px}
+.wday-h.tod{background:#e8efff;color:#1d47b3}
+.wday-h small{font-weight:500;font-size:12.5px;color:#5b6675;display:flex;align-items:center;gap:4px}
+.wday-h small svg{width:14px;height:14px}
+.wrow{display:flex;gap:10px;width:100%;padding:10px 14px;border-top:1px solid #eef2f6;align-items:flex-start}
+.wrows>.wrow:first-child{border-top:0}
+.wrow .wt{font-size:13px;font-weight:600;width:82px;flex:none;color:#2b3644;padding-top:1px}
+.wrow .wc{flex:1;min-width:0}
+.wrow .wn{font-weight:600;font-size:14.5px}
+.wrow .wm{font-size:12.5px;color:#5b6675;margin-top:2px}
+.wrow .pills{margin-top:5px}
+.wrow.st-cancelled{background:#fef3f2}
+.wrow.st-cancelled .wn{text-decoration:line-through}
+.wrow.st-changed{background:#fffaeb}
+.wrow.st-check{background:#f4f3ff}
+.wempty{padding:10px 14px;font-size:13.5px;color:#5b6675}
+.mgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:8px 12px}
+.mh{text-align:center;font-size:12px;font-weight:600;color:#5b6675;padding:4px 0}
+.mcell{background:#fff;border:1px solid #e3e8ee;border-radius:10px;min-height:60px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.mcell.out{visibility:hidden}
+.mcell .dn{font-size:14px;font-weight:600}
+.mcell .dm{font-size:11px;color:#2357d6;font-weight:700}
+.mcell .dx{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#fef3f2;color:#b42318}
+.mcell .dx svg{width:12px;height:12px}
+.mcell .dh{font-size:10px;color:#667085;font-weight:600}
+.mcell.tod{border:2px solid #2357d6}
+.mcell.sel{background:#e8efff}
+.mcell.we{background:#f7f9fb}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#5b6675;padding:4px 16px 12px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend .dx{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#fef3f2;color:#b42318}
+.legend .dx svg{width:11px;height:11px}
+.sec-h{font-size:15px;font-weight:700;margin:16px 0 8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec-h:first-child{margin-top:4px}
+.nextup{background:#16202c;color:#fff;border-radius:16px;padding:14px 16px;display:block;width:100%}
+.nextup .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;opacity:.75;font-weight:600}
+.nextup .ttl{color:#fff}
+.nextup .meta{color:#d0d8e2}
+.nextup .pill{background:#fff;color:#b42318}
+.kind{font-size:12.5px;font-weight:700;color:#5b6675;text-transform:uppercase;letter-spacing:.04em}
+.textbtn{color:#2357d6;font-weight:600;font-size:14px;padding:8px 0;min-height:40px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:#fff;border-top:1px solid #dbe2ea;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:12px;font-size:11px;font-weight:600;color:#5b6675;text-align:center;line-height:1.15;position:relative;min-height:54px}
+.nav button svg{width:22px;height:22px}
+.nav button.on{background:#e8efff;color:#2357d6}
+.badge{position:absolute;top:2px;left:calc(50% + 5px);background:#a2490c;color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:#16202c;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;max-width:min(400px,calc(100% - 32px));width:max-content;opacity:0;pointer-events:none;transition:.2s;z-index:30;line-height:1.4}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+h2.dt{font-size:21px;margin:10px 0 2px;line-height:1.3}
+.ba{display:grid;grid-template-columns:1fr 24px 1fr;gap:6px;align-items:stretch;margin-top:16px}
+.ba .box{background:#fff;border:1px solid #dbe2ea;border-radius:12px;padding:10px;font-size:14px;line-height:1.4}
+.ba .box.hl{border:2px solid #f79009;background:#fffcf5}
+.ba .arr{display:grid;place-items:center;color:#5b6675}
+.lab{font-size:11.5px;color:#5b6675;display:block;margin-bottom:4px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.tblwrap{background:#fff;border:1px solid #dbe2ea;border-radius:14px;overflow:hidden}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{padding:10px 9px;border-top:1px solid #eef2f6;text-align:left;vertical-align:top;line-height:1.35}
+table.cmp thead th{border-top:0;font-size:13px;background:#f7f9fb}
+table.cmp thead small{display:block;font-weight:500;color:#5b6675;font-size:11.5px}
+table.cmp tbody th{font-weight:600;color:#4a5563;width:74px;font-size:13px}
+tr.diff td,tr.diff th{background:#fffaeb}
+tr.diff td{font-weight:600}
+.para{font-size:15px;line-height:1.55;margin:0}
+.detected{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#5b6675;margin-top:14px;line-height:1.4}
+.detected svg{width:16px;height:16px;margin-top:1px}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.kv{display:grid;grid-template-columns:104px 1fr;gap:10px 12px;font-size:15px;margin:0;background:#fff;border:1px solid #dbe2ea;border-radius:14px;padding:14px}
+.kv dt{color:#5b6675;font-size:14px}
+.kv dd{margin:0;font-weight:500;line-height:1.4}
+.grp{background:#fff;border:1px solid #dbe2ea;border-radius:16px;overflow:hidden;margin-bottom:6px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid #eef2f6;min-height:54px}
+.grp>.row:first-child,.grp>.radio:first-child{border-top:0}
+.row .rl{flex:1;min-width:0;font-size:15px;font-weight:500}
+.rl small{display:block;color:#5b6675;font-size:12.5px;margin-top:2px;font-weight:400}
+.rowsub{display:flex;gap:8px;padding:0 14px 12px;flex-wrap:wrap}
+.rowsub label{font-size:12px;color:#5b6675;display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+.sw{position:relative;width:52px;height:32px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:2;width:100%;height:100%}
+.sw span{position:absolute;inset:0;background:#cfd8e1;border-radius:999px;transition:.15s}
+.sw span::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;background:#fff;border-radius:50%;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw input:checked+span{background:#2357d6}
+.sw input:checked+span::after{left:24px}
+.sw input:focus-visible+span{outline:3px solid #9bb6f2;outline-offset:2px}
+.onoff{font-size:12px;font-weight:600;color:#5b6675;width:24px;text-align:right}
+select{font:inherit;font-size:14px;padding:8px;border:1px solid #cfd8e1;border-radius:10px;background:#fff;min-height:42px;width:100%;color:#16202c}
+.radio{display:flex;gap:12px;align-items:center;padding:12px 14px;border-top:1px solid #eef2f6;min-height:56px;cursor:pointer;font-size:15px;font-weight:500}
+.radio input{width:22px;height:22px;accent-color:#2357d6;flex:none;margin:0}
+.radio small{display:block;color:#5b6675;font-size:12.5px;font-weight:400;margin-top:2px}
+.radio.sel{background:#f4f7ff}
+.lang{display:flex;gap:8px}
+.lang button{min-width:56px;min-height:40px;border-radius:10px;border:1px solid #cfd8e1;text-align:center;font-weight:600}
+.lang button.on{background:#2357d6;color:#fff;border-color:#2357d6}
+.about{font-size:13.5px;line-height:1.55;color:#4a5563;padding:12px 14px;margin:0}
+.about li{margin-bottom:4px}
+.lock{background:linear-gradient(165deg,#1d2942,#37305a 55%,#5b3b52);border-radius:28px;padding:22px 12px 16px;color:#fff;margin:16px}
+.lock .lt{font-size:58px;font-weight:600;text-align:center;letter-spacing:-.02em;line-height:1}
+.lock .ld{text-align:center;font-size:15px;opacity:.85;margin:6px 0 10px}
+.ncard{display:block;width:100%;background:rgba(255,255,255,.92);color:#16202c;border-radius:18px;padding:12px 14px;margin-top:10px}
+.nh{display:flex;align-items:center;gap:8px;font-size:12px;color:#475467}
+.ap{width:22px;height:22px;border-radius:6px;background:#2357d6;color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;flex:none}
+.nh .nt{margin-left:auto}
+.ntitle{font-weight:700;font-size:15px;margin-top:6px;line-height:1.3}
+.nbody{font-size:14px;margin-top:2px;color:#2b3644;line-height:1.4}
+.ntype{font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.sched{background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:12px 14px;display:block;width:100%}
+.sched .when{font-size:12.5px;color:#5b6675;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.digest{background:#fff;border:1px solid #dbe2ea;border-radius:16px;overflow:hidden}
+.digest .dh{background:#f7f9fb;padding:12px 14px;border-bottom:1px solid #e3e8ee;display:flex;gap:10px;align-items:center}
+.digest .dh b{display:block;font-size:15px}
+.digest .dh small{color:#5b6675;font-size:12.5px}
+.digest ul{margin:0;padding:10px 14px 12px 30px;font-size:14px;line-height:1.5}
+.unread{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#a2490c}
+.unread::before{content:"";width:8px;height:8px;border-radius:50%;background:#a2490c}
+.samplebar{background:#fdf2fa;border:1px solid #fcceee;color:#851651;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45}
+.rem{list-style:none;margin:0;padding:0;background:#fff;border:1px solid #dbe2ea;border-radius:14px}
+.rem li{display:flex;gap:10px;align-items:center;padding:11px 14px;border-top:1px solid #eef2f6;font-size:14.5px}
+.rem li:first-child{border-top:0}
+.rem li .rs{margin-left:auto;font-size:12.5px;color:#5b6675;font-weight:600}
+.ext{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.hidden-note{font-size:13.5px;color:#4a5563;display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:1px dashed #cfd8e1;border-radius:12px;padding:8px 12px}
+:focus-visible{outline:3px solid #9bb6f2;outline-offset:2px}
+.privacy{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:#194185;background:#eff8ff;border:1px solid #b2ddff;border-radius:12px;padding:10px 12px}
+.privacy svg{margin-top:1px}
+.slot{background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:14px 15px}
+.slot.ok{border:2px solid #12b76a}
+.slot.err{border:2px solid #d92d20}
+.slot-h{display:flex;align-items:center;gap:10px}
+.slot-h .bi{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#e8efff;color:#2357d6;flex:none}
+.slot-h b{font-size:16.5px;display:block}
+.slot-h small{font-size:12.5px;color:#5b6675}
+.slot-state{margin-left:auto}
+.facts{list-style:none;margin:12px 0 0;padding:0;font-size:14px;line-height:1.6;color:#2b3644}
+.facts li{display:flex;gap:8px}
+.facts li span:first-child{color:#5b6675;width:86px;flex:none}
+.msg{margin-top:12px;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.msg.e{background:#fef3f2;color:#912018;border:1px solid #fecdca}
+.msg.w{background:#fffaeb;color:#7a2e0e;border:1px solid #fedf89}
+.msg b{display:block;margin-bottom:2px}
+.slot .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.slot .btns .btn{flex:1;min-width:140px;font-size:15px}
+.filebtn{position:relative;overflow:hidden;cursor:pointer}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+details.how{margin-top:10px;font-size:14px}
+details.how summary{cursor:pointer;color:#2357d6;font-weight:600;min-height:36px;display:flex;align-items:center}
+details.how ol{margin:6px 0 0;padding-left:20px;line-height:1.55;color:#2b3644}
+details.how p{margin:6px 0 0;color:#5b6675;font-size:12.5px}
+.grpq{background:#fff;border:1px solid #dbe2ea;border-radius:16px;overflow:hidden;margin-bottom:10px}
+.grpq h4{margin:0;padding:12px 14px 4px;font-size:15px}
+.grpq p{margin:0;padding:0 14px 6px;font-size:13px;color:#5b6675}
+.linkform{display:flex;gap:8px;margin-top:10px}
+.linkform input{flex:1;min-width:0;font:inherit;font-size:14px;padding:10px;border:1px solid #cfd8e1;border-radius:10px;min-height:44px}
+.calstat{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.semchip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#2357d6;background:#e8efff;border-radius:999px;padding:5px 10px 5px 9px;margin-top:6px;min-height:32px}
+.semchip svg{width:14px;height:14px}
+.semopt{display:flex;align-items:center;gap:12px;width:100%;background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:14px;min-height:64px}
+.semopt.on{border:2px solid #2357d6;background:#f4f7ff}
+.semopt .dotsel{width:22px;height:22px;border-radius:50%;border:2px solid #98a2b3;flex:none;display:grid;place-items:center}
+.semopt.on .dotsel{border-color:#2357d6}
+.semopt.on .dotsel::after{content:"";width:11px;height:11px;border-radius:50%;background:#2357d6}
+.semopt b{display:block;font-size:16px}
+.semopt small{display:block;color:#5b6675;font-size:13px;margin-top:2px}
+.semopt .tags{margin-left:auto;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.enrolbar{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#16202c;color:#fff;border-radius:14px;padding:12px 14px;font-size:15px}
+.enrolbar small{opacity:.8;font-size:12.5px;text-align:right}
+.cgroup{background:#fff;border:1px solid #d9cde8;border-radius:16px;overflow:hidden}
+.cgroup h4{margin:0;padding:11px 14px;background:#f1eaf7;font-size:14.5px;line-height:1.35;color:#3b2a52}
+.crow{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid #eef2f6}
+.crow.on{background:#fffde8}
+.cchk{position:relative;width:28px;height:28px;flex:none;margin-top:1px}
+.cchk input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%;z-index:2}
+.cchk span{position:absolute;inset:0;border:2px solid #98a2b3;border-radius:7px;background:#fff;display:grid;place-items:center;color:#fff}
+.cchk input:checked+span{background:#2357d6;border-color:#2357d6}
+.cchk input:focus-visible+span{outline:3px solid #9bb6f2;outline-offset:2px}
+.cchk span svg{width:18px;height:18px;stroke-width:3}
+.cinfo{flex:1;min-width:0}
+.cinfo b{display:block;font-size:15.5px;line-height:1.3}
+.cinfo small{display:block;color:#5b6675;font-size:12.5px;margin-top:3px;line-height:1.4}
+.cstate{display:inline-block;margin-top:5px;font-size:12px;font-weight:700;color:#5b6675}
+.crow.on .cstate{color:#067647}
+.cbtn{min-height:40px;padding:6px 12px;font-size:14px;flex:none}
+.dangertext{color:#b42318}
+</style>
+</head>
+<body>
+<div id="app" class="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="js/ics-parser.js"></script>
+<script src="js/calendar-model.js"></script>
+<script src="js/import-store.js"></script>
+<script src="js/schedule.js"></script>
+<script src="js/sample-data.js"></script>
+<script src="js/catalogue.js"></script>
+<script src="js/courses.js"></script>
+<script>
+"use strict";
+/* ============ Demo clock ============ */
+/* "Now": real Berlin time, or the frozen demo date for user tests (Settings) */
+const DEMO={date:'2026-11-16',min:7*60+45};
+let NOW_DATE=DEMO.date, NOW_MIN=DEMO.min, NOW=0;
+const MOODLE_START='2026-11-12';
+
+/* ============ Date helpers (timezone-free) ============ */
+function ymd(s){return s.split('-').map(Number);}
+function d2n(s){const[y,m,d]=ymd(s);return Math.round(Date.UTC(y,m-1,d)/864e5);}
+function n2d(n){const dt=new Date(n*864e5);return dt.getUTCFullYear()+'-'+String(dt.getUTCMonth()+1).padStart(2,'0')+'-'+String(dt.getUTCDate()).padStart(2,'0');}
+function addDays(s,k){return n2d(d2n(s)+k);}
+function dow(s){return new Date(d2n(s)*864e5).getUTCDay();}
+function monday(s){return addDays(s,-((dow(s)+6)%7));}
+function hm(t){const[h,m]=t.split(':').map(Number);return h*60+m;}
+function mm(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+function absm(s,t){return d2n(s)*1440+(typeof t==='number'?t:hm(t));}
+function berlinNow(){
+ const ms=Date.now(), d=new Date(ms+IcsParser._internal.berlinOffsetMinutes(ms)*60000);
+ return {date:d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0'),min:d.getUTCHours()*60+d.getUTCMinutes()};
+}
+function setNow(){const n=S.demoClock?DEMO:berlinNow();NOW_DATE=n.date;NOW_MIN=n.min;NOW=absm(NOW_DATE,NOW_MIN);}
+
+/* ============ Settings / state ============ */
+function defaults(){return{
+  courses:{},
+  hideCareer:true, showMakeup:false, lang:'en', demoClock:false, enrol:{},
+  rem:{classes:{on:true,timing:30,ch:'push'},changes:{on:true,timing:'instant',ch:'push'},exams:{on:true,timing:'7d1dm',ch:'push'},projects:{on:true,timing:'7d1d3h',ch:'push'}},
+  read:{}
+};}
+let S=defaults();
+/* Settings are remembered in this browser too (like the files) */
+const SKEY='stc.settings.v1';
+function loadS(){try{const o=JSON.parse(localStorage.getItem(SKEY)||'null');if(o){const d=defaults();S=Object.assign(d,o,{rem:Object.assign(d.rem,o.rem||{}),courses:o.courses||{},read:o.read||{},enrol:o.enrol||{}});}}catch(e){}}
+function saveS(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
+loadS();setNow();
+let st={tab:'home',cv:'day',cd:NOW_DATE,ev:'list',ed:NOW_DATE,stack:[],showPast:false};
+const store=ImportStore.createStore(undefined,{today:()=>NOW_DATE});
+let imp={vpis:null,moodle:null,pending:null,link:null};
+
+/* ============ i18n (main labels) ============ */
+const L={en:{
+ appName:'Schedule changes tracker',home:'Home',myClasses:'My classes',exams:'Exams & projects',changes:'Changes',settings:'Settings',
+ day:'Day',week:'Week',month:'Month',list:'List',today:'Today',seeChanged:'See what changed',gotIt:'Got it',addCal:'Add to my calendar',back:'Back',
+ notifications:'Notifications',demoTime:'Demo date',classesSub:'Daily, weekly and monthly class schedule',examsSub:'Exams, submissions and presentations',
+ nextClass:'Next class',nextDue:'Next due',free:'Free',noClasses:'No classes on this day.',
+ confirmed:'Confirmed',changed:'Changed',cancelled:'Possibly cancelled',check:'Only in Moodle – check',online:'Hybrid / Zoom',holiday:'Holiday',
+ inDays:'in {n} days',todayIn:'today · in {n} h',inMin:'in {n} min',tomorrow:'tomorrow',past:'past',was:'was',
+ changesThisWeek1:'1 schedule change this week',changesThisWeekN:'{n} schedule changes this week',
+ before:'Before',now:'Now',whoSays:'What each source says',meaning:'What this means for you',detected:'Detected',byComparing:'by comparing VPIS and Moodle',
+ whatChanged:'What changed',lecture:'Lecture',seminar:'Seminar',lab:'Lab',saved:'Saved',
+ langLabel:'Language',reminders:'Reminders',delivery:'How should reminders reach you?',myCourses:'My courses',other:'Other',about:'About this prototype',
+ nextUp:'Next up',projects:'Projects & presentations',examsH:'Exams',pastH:'Past',
+ changesSub:'Where VPIS and Moodle disagree'
+},de:{
+ appName:'Stundenplan-Änderungen',home:'Start',myClasses:'Meine Kurse',exams:'Prüfungen & Projekte',changes:'Änderungen',settings:'Einstellungen',
+ day:'Tag',week:'Woche',month:'Monat',list:'Liste',today:'Heute',seeChanged:'Was hat sich geändert?',gotIt:'Verstanden',addCal:'Zu meinem Kalender',back:'Zurück',
+ notifications:'Benachrichtigungen',demoTime:'Demo-Datum',classesSub:'Stundenplan nach Tag, Woche und Monat',examsSub:'Prüfungen, Abgaben und Präsentationen',
+ nextClass:'Nächster Kurs',nextDue:'Nächste Frist',free:'Frei',noClasses:'Keine Kurse an diesem Tag.',
+ confirmed:'Bestätigt',changed:'Geändert',cancelled:'Evtl. abgesagt',check:'Nur in Moodle – prüfen',online:'Hybrid / Zoom',holiday:'Feiertag',
+ inDays:'in {n} Tagen',todayIn:'heute · in {n} Std.',inMin:'in {n} Min.',tomorrow:'morgen',past:'vorbei',was:'vorher',
+ changesThisWeek1:'1 Stundenplan-Änderung diese Woche',changesThisWeekN:'{n} Stundenplan-Änderungen diese Woche',
+ before:'Vorher',now:'Jetzt',whoSays:'Was jede Quelle sagt',meaning:'Was das für dich bedeutet',detected:'Erkannt',byComparing:'durch Vergleich von VPIS und Moodle',
+ whatChanged:'Was hat sich geändert?',lecture:'Vorlesung',seminar:'Seminar',lab:'Praktikum',saved:'Gespeichert',
+ langLabel:'Sprache',reminders:'Erinnerungen',delivery:'Wie sollen Erinnerungen ankommen?',myCourses:'Meine Kurse',other:'Sonstiges',about:'Über diesen Prototyp',
+ nextUp:'Als Nächstes',projects:'Projekte & Präsentationen',examsH:'Prüfungen',pastH:'Vergangen',
+ changesSub:'Wo VPIS und Moodle sich widersprechen'
+}};
+function t(k){return (L[S.lang]&&L[S.lang][k])||L.en[k]||k;}
+const WD={en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],de:['So','Mo','Di','Mi','Do','Fr','Sa']};
+const WDL={en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],de:['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag']};
+const MO={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],de:['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']};
+const MOL={en:['January','February','March','April','May','June','July','August','September','October','November','December'],de:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']};
+function dd(d){return d+(S.lang==='de'?'.':'');}
+function fS(s){const[y,m,d]=ymd(s);return WD[S.lang][dow(s)]+' '+dd(d)+' '+MO[S.lang][m-1];}
+function fL(s){const[y,m,d]=ymd(s);return WDL[S.lang][dow(s)]+', '+dd(d)+' '+MOL[S.lang][m-1];}
+function fAbs(a){return fS(n2d(Math.floor(a/1440)))+', '+mm(((a%1440)+1440)%1440);}
+function fmtL(f){return t(f.toLowerCase());}
+
+/* ============ Icons ============ */
+const I={
+ home:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+ cal:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+ alert:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>',
+ cap:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ bell:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>',
+ check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
+ q:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17h.01"/></svg>',
+ video:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg>',
+ left:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+ right:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+ clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+ flag:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V4h12l-2 4 2 4H4"/></svg>',
+ star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3"/></svg>',
+ ext:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+ briefcase:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>'
+};
+const STI={confirmed:'check',changed:'edit',cancelled:'alert',check:'q',online:'video',holiday:'star'};
+function pill(s){return `<span class="pill p-${s}">${I[STI[s]]}${t(s)}</span>`;}
+
+/* ============ Data built from the imported files (PB-21) ============ */
+let SCH=null, C={}, ITEMS=[], CH=[], HOL={}, CAREER=[], EXAMS=[];
+/* SAMPLE data – neither export contains exam dates */
+const SAMPLE_EXAMS=[
+ {id:'ex-reg',short:null,kind:'registration',t:'Exam registration closes',d:'2026-12-04',time:'23:59',place:'Online (exam portal)',sample:true},
+ {id:'ex-im',short:'IM',kind:'exam',t:'Information Management – written exam',d:'2027-02-01',time:'10:00',end:'11:30',place:'Ha-H419',sample:true},
+ {id:'ex-erp',short:'ERP',kind:'exam',t:'ERP Systems – oral exam',d:'2027-02-03',time:'14:00',end:'14:30',place:'Ha-H114',sample:true},
+ {id:'ex-itsm',short:'ITSM',kind:'exam',t:'IT Service Management – written exam',d:'2027-02-05',time:'09:00',end:'10:30',place:'Ha-H103',sample:true}
+];
+function rebuild(){
+ const fi={vpis:(store.info('vpis')||{}).importedAt,moodle:(store.info('moodle')||{}).importedAt};
+ SCH=Schedule.buildSchedule(store.model('vpis'),store.model('moodle'),store.getGroups(),store.parallelGroups(),fi,store.getActive());
+ C=SCH.courses;ITEMS=SCH.deadlines;
+ if(S.courses&&Object.keys(S.courses).length){Object.assign(enrolMap(),S.courses);S.courses={};}CH=SCH.changes;HOL=SCH.holidays;CAREER=SCH.career;
+ const byShort={};Object.values(C).forEach(c=>{byShort[c.short]=c.key;});
+ EXAMS=store.hasAny()?SAMPLE_EXAMS.filter(x=>!x.short||byShort[x.short]).map(x=>Object.assign({},x,{c:x.short?byShort[x.short]:null})):[];
+}
+function enrolMap(){S.enrol=S.enrol||{};const id=store.getActive();return S.enrol[id]=S.enrol[id]||{};}
+function courseOn(k){return Courses.isEnrolled(k,enrolMap(),Catalogue.CATALOGUE[store.getActive()],C[k]?C[k].name:'',true);}
+function courseList(){
+ const nS={},nD={};Object.values(SCH.byDate).forEach(l=>l.forEach(o=>{nS[o.c]=(nS[o.c]||0)+1;}));ITEMS.forEach(x=>{if(x.c)nD[x.c]=(nD[x.c]||0)+1;});
+ const counts={};Object.keys(C).forEach(k=>{counts[k]={sessions:nS[k]||0,deadlines:nD[k]||0};});
+ return Courses.buildCourseList(Object.values(C),Catalogue.CATALOGUE[store.getActive()],enrolMap(),counts);
+}
+function visChanges(){return CH.filter(c=>courseOn(c.c));}
+function unreadCount(){return visChanges().filter(c=>!S.read[c.id]).length;}
+function changesAhead(){const end=addDays(NOW_DATE,6);return visChanges().filter(c=>c.dates.some(d=>d>=NOW_DATE&&d<=end));}
+function changesInWeek(mon){const sun=addDays(mon,6);return visChanges().filter(c=>c.dates.some(d=>d>=mon&&d<=sun));}
+function moodleStart(){return SCH.coverage.moodle?SCH.coverage.moodle[0]:null;}
+function sessionsOn(ds,all){return (SCH.byDate[ds]||[]).filter(o=>all||courseOn(o.c));}
+function getSess(key){return SCH.byKey[key];}
+function careerOn(ds){return S.hideCareer?[]:CAREER.filter(x=>x.d===ds);}
+function srcHtml(o){
+ const b=x=>`<span class="srcb">${x}</span>`;
+ switch(o.src){
+  case 'both':return o.status==='changed'?`${b('VPIS')}${b('MOODLE')} Both list it, but they differ`:`${b('VPIS')}${b('MOODLE')} Both sources agree`;
+  case 'vpis-missing':return `${b('VPIS')} Listed in VPIS · missing in Moodle`;
+  case 'moodle-only':return `${b('MOODLE')} Listed in Moodle · not in VPIS`;
+  case 'vpis-early':return `${b('VPIS')} Your Moodle file starts ${fS(moodleStart())}`;
+  case 'vpis-nomoodle':return `${b('VPIS')} Add your Moodle file to check for changes`;
+  case 'moodle-novpis':return `${b('MOODLE')} Add your VPIS file to compare`;
+  default:return `${b('VPIS')} Official timetable (course not in Moodle calendar)`;
+ }
+}
+function roomTxt(o){if(o.onlineVpis&&o.src!=='both')return o.r?`Online (normally ${o.r})`:'Online';if(!o.r)return'not given';return o.online?o.r+' or Zoom':o.r;}
+function nextClass(from){
+ for(let i=0;i<60;i++){const ds=addDays(NOW_DATE,i);
+  const s=sessionsOn(ds).find(o=>o.status!=='cancelled'&&o.status!=='check'&&absm(ds,o.s)>=(from||NOW));if(s)return s;}
+ return null;
+}
+
+/* ============ Due items ============ */
+function allDue(){
+ return EXAMS.concat(ITEMS).filter(x=>(!x.c||courseOn(x.c))&&(!x.cond||S.showMakeup))
+  .map(x=>Object.assign({},x,{abs:absm(x.d,x.time)})).sort((a,b)=>a.abs-b.abs);
+}
+function findItem(id){const x=EXAMS.concat(ITEMS).find(i=>i.id===id);return x?Object.assign({},x,{abs:absm(x.d,x.time)}):null;}
+function hiddenMakeup(){return S.showMakeup?0:ITEMS.filter(x=>x.cond&&(!x.c||courseOn(x.c))&&absm(x.d,x.time)>=NOW).length;}
+function semLabel(id){return CalendarModel.semesterLabel(id||store.getActive());}
+function semShort(id){return CalendarModel.shortSemester(id||store.getActive());}
+function semChip(){return `<button class="semchip" data-a="semester" aria-label="Semester: ${semLabel()}. Change semester">${I.cal}${semLabel()}<span aria-hidden="true">▾</span></button>`;}
+function semStartDate(id){const y=+id.slice(2);return id.startsWith('WS')?y+'-10-01':y+'-04-01';}
+function semEndDate(id){const y=+id.slice(2);return id.startsWith('WS')?(y+1)+'-03-31':y+'-09-30';}
+function chooseSemester(id){
+ store.setActive(id);rebuild();
+ const from=SCH.coverage.vpis?SCH.coverage.vpis[0]:(SCH.coverage.moodle?SCH.coverage.moodle[0]:semStartDate(id));
+ const inSem=NOW_DATE>=semStartDate(id)&&NOW_DATE<=semEndDate(id);
+ st.cd=st.ed=inSem?NOW_DATE:from;
+}
+function emptyCard(what){
+ if(store.hasAnyAnywhere()){const other=store.semesters().find(x=>x.files&&!x.active);
+  return `<div class="empty" style="text-align:left;border-style:solid"><b style="display:block;font-size:17px;color:#16202c;margin-bottom:4px">No files for the ${semLabel()} yet</b>Add your VPIS and Moodle files for this semester${other?`, or switch back to the ${other.label}`:''}.<div class="actions" style="margin-top:12px"><button class="btn btn-blue btn-wide" data-a="import">${I.cal}Add files for ${semShort()}</button>${other?`<button class="btn btn-ghost btn-wide" data-a="semset" data-v="${other.id}">Switch to ${other.label}</button>`:''}</div></div>`;}
+return `<div class="empty" style="text-align:left;border-style:solid"><b style="display:block;font-size:17px;color:#16202c;margin-bottom:4px">Add your calendars first</b>${what}<div class="actions" style="margin-top:12px"><button class="btn btn-blue btn-wide" data-a="import">${I.cal}Add VPIS and Moodle files</button></div></div>`;}
+function cdown(a){
+ const diff=a-NOW;const days=Math.floor(a/1440)-d2n(NOW_DATE);
+ if(diff<0)return{txt:t('past'),cls:'past'};
+ if(days===0){if(diff<60)return{txt:t('inMin').replace('{n}',diff),cls:'urgent'};return{txt:t('todayIn').replace('{n}',Math.round(diff/60)),cls:'urgent'};}
+ if(days===1)return{txt:t('tomorrow'),cls:'urgent'};
+ return{txt:t('inDays').replace('{n}',days),cls:days<=3?'urgent':'due'};
+}
+function cdPill(a){const c=cdown(a);return `<span class="pill p-${c.cls}">${I.clock}${c.txt}</span>`;}
+const KIND={submission:'Submission',presentation:'Presentation',exam:'Exam',registration:'Exam registration'};
+function remPlan(x){
+ const a=x.abs, day=d2n(x.d)*1440, r=S.rem;
+ if(x.kind==='exam'){const p=r.exams.timing;const L=[];
+  if(p==='7d1dm')L.push(['7 days before',day-7*1440+hm('07:00')]);
+  if(p==='7d1dm'||p==='1dm')L.push(['1 day before',day-1440+hm('18:00')]);
+  L.push(['Morning of the exam',day+hm('07:00')]);return{type:'exams',list:L};}
+ if(x.kind==='registration'){return{type:'exams',list:[['7 days before',a-7*1440],['1 day before',day-1440+hm('18:00')]]};}
+ const p=r.projects.timing;const L=[];
+ if(p==='7d1d3h')L.push(['7 days before',a-7*1440]);
+ if(p==='7d1d3h'||p==='1d3h')L.push(['1 day before',a-1440]);
+ L.push(['3 hours before',a-180]);return{type:'projects',list:L};
+}
+const CHL={push:'Push',daily:'Daily email digest',weekly:'Weekly email digest'};
+
+/* ============ Rendering helpers ============ */
+function staleFiles(){
+ if(S.demoClock)return[];const out=[];
+ ['vpis','moodle'].forEach(sl=>{const i=store.info(sl);if(i&&Date.now()-new Date(i.importedAt).getTime()>7*864e5)out.push(sl==='vpis'?'VPIS':'Moodle');});
+ return out;
+}
+function clockBar(){
+ const st2=staleFiles();
+ const left=`${semShort()} · `+(S.demoClock?`${t('demoTime')}: ${fS(NOW_DATE)} ${NOW_DATE.slice(0,4)}, ${mm(NOW_MIN)}`:`${t('today')}: ${fS(NOW_DATE)}, ${mm(NOW_MIN)}`);
+ const right=!store.hasAny()?'no calendar files added yet':st2.length?`your ${st2.join(' and ')} file${st2.length>1?'s are':' is'} over 7 days old – <button class="inl" data-a="import">upload a new one</button>`:'data from your files';
+ return `<div class="demo ${st2.length?'stale':S.demoClock?'isdemo':''}">${I.clock}<span>${left} · ${right}</span></div>`;
+}
+function hdr(title,sub,opts){opts=opts||{};
+ const back=st.stack.length?`<button class="iconbtn" data-a="back" aria-label="${t('back')}">${I.left}</button>`:'';
+ const bell=opts.bell?`<button class="iconbtn" data-a="notifs" aria-label="${t('notifications')}">${I.bell}${S.rem.changes.on?'<span class="dot"></span>':''}</button>`:'';
+ return `<header class="hd">${back}<div class="hd-t">${sub?`<div class="hd-s">${sub}</div>`:''}<h1>${title}</h1></div>${bell}</header>
+ ${clockBar()}`;
+}
+function seg(name,cur,opts){return `<div class="seg" role="tablist">${opts.map(v=>`<button role="tab" aria-selected="${cur===v}" class="${cur===v?'on':''}" data-a="${name}" data-v="${v}">${t(v)}</button>`).join('')}</div>`;}
+function dnav(prefix,label,sub){return `<div class="dnav"><button class="nb" data-a="${prefix}prev" aria-label="Previous">${I.left}</button><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><button class="nb" data-a="${prefix}next" aria-label="Next">${I.right}</button><button class="todaybtn" data-a="${prefix}today">${t('today')}</button></div>`;}
+function weekLabel(mon){const fri=addDays(mon,6);const[y1,m1,d1]=ymd(mon),[y2,m2,d2]=ymd(fri);
+ return m1===m2?`${dd(d1)}–${dd(d2)} ${MO[S.lang][m1-1]} ${y1}`:`${dd(d1)} ${MO[S.lang][m1-1]} – ${dd(d2)} ${MO[S.lang][m2-1]} ${y2}`;}
+
+function clsCard(o){
+ const time=o.status==='changed'?`${o.s}–${o.e} <span class="was">(${t('was')} ${o.oldE})</span>`:`${o.s}–${o.e}`;
+ const pills=pill(o.status)+(o.online?pill('online'):'');
+ const act=o.change?`data-a="change" data-v="${esc(o.change)}"`:`data-a="class" data-v="${esc(o.key)}"`;
+ return `<button class="card st-${o.status}" ${act}>
+  <div class="r1"><span class="time">${time}</span><span class="pills">${pills}</span></div>
+  <div class="ttl">${C[o.c].name}</div>
+  <div class="meta">${fmtL(o.f)}${o.note?' · '+o.note:''} · Room ${roomTxt(o)}</div>
+  <div class="src">${srcHtml(o)}</div>
+  ${o.remark?`<div class="src">ⓘ Note in VPIS: ${esc(o.remark)}</div>`:''}
+  ${o.change?`<div class="see">${t('seeChanged')} ›</div>`:''}
+ </button>`;
+}
+function careerCard(x){return `<div class="card career"><div class="r1"><span class="time">${x.s}</span><span class="pill p-career">${I.briefcase}Career Service · optional</span></div><div class="ttl" style="font-size:15.5px">${x.t}</div><div class="meta">${x.p} · from Moodle</div></div>`;}
+function freeGap(a,b){const g=b-a;if(g<30)return'';const h=Math.floor(g/60),m=g%60;return `<div class="free">${t('free')} · ${h?h+' h ':''}${m?m+' min':''} (${mm(a)}–${mm(b)})</div>`;}
+
+/* ============ HOME ============ */
+function vHome(){
+ const wk=NOW_DATE, chs=changesAhead(), nc=nextClass(), due=allDue().filter(x=>x.abs>=NOW)[0];
+ let ban='';
+ if(chs.length){
+  ban=`<section class="banner" aria-label="Schedule changes">
+   <h2>${I.bell}${(chs.length===1?t('changesThisWeek1'):t('changesThisWeekN').replace('{n}',chs.length)).replace(dow(NOW_DATE)===1?'@@':/this week|diese Woche/,dow(NOW_DATE)===1?'':(S.lang==='de'?'in den nächsten 7 Tagen':'in the next 7 days'))}</h2>
+   <ul>${chs.map(c=>`<li>${c.kind==='cancelled'?'⚠':'✎'} <b>${fS(c.dates.find(d=>d>=wk))}:</b> ${c.short}</li>`).join('')}</ul>
+   <button class="btn btn-orange" data-a="banner">${t('seeChanged')}</button>
+  </section>`;
+ }
+ return hdr(t('appName'),'FH Südwestfalen',{bell:true}).replace('</h1></div>','</h1>'+semChip()+'</div>')+`<main class="pad">
+  ${ban}
+  ${store.hasAny()?'':`<section class="banner" style="background:#eff8ff;border-color:#b2ddff;color:#194185"><h2>${I.cal}${store.hasAnyAnywhere()?'No files for '+semShort()+' yet':'Start here: add your calendars'}</h2><ul><li>${store.hasAnyAnywhere()?'Add your VPIS and Moodle files for the '+semLabel()+', or switch the semester above.':'Upload your VPIS and Moodle .ics files once – the app compares them and shows every change.'}</li></ul><button class="btn btn-blue" data-a="import">Add calendars</button></section>`}
+  <button class="big b1" data-a="go-classes">
+   <span class="top"><span class="bi">${I.cal}</span><span><span class="bt">${t('myClasses')}</span><span class="bs">${t('classesSub')}</span></span><span class="chev">${I.right}</span></span>
+   ${nc?`<span class="bn">${t('nextClass')}: <b>${C[nc.c].short} ${fmtL(nc.f)}</b> · ${nc.date===NOW_DATE?t('today'):fS(nc.date)} ${nc.s} · ${roomTxt(nc)}</span>`:''}
+  </button>
+  <button class="big b2" data-a="go-exams">
+   <span class="top"><span class="bi">${I.cap}</span><span><span class="bt">${t('exams')}</span><span class="bs">${t('examsSub')}</span></span><span class="chev">${I.right}</span></span>
+   ${due?`<span class="bn">${t('nextDue')}: <b>${due.c?C[due.c].short+' – ':''}${due.t}</b> · ${cdown(due.abs).txt}</span>`:''}
+  </button>
+  <button class="linkrow" data-a="import">${I.cal}Your calendars<span class="calstat">${calChips()}</span><span class="chev" style="margin-left:6px">${I.right}</span></button>
+  <button class="linkrow" data-a="notifs" style="margin-top:10px">${I.bell}${t('notifications')} <span style="font-weight:400;color:#5b6675;font-size:13.5px">– preview</span><span class="chev">${I.right}</span></button>
+ </main>`;
+}
+
+/* ============ MY CLASSES ============ */
+function vClasses(){
+ if(!store.hasAny())return hdr(t('myClasses'),'VPIS + Moodle in one place')+`<div class="list">${emptyCard('Your classes, rooms and changes appear here after you upload your VPIS timetable and Moodle calendar.')}</div>`;
+ return hdr(t('myClasses'),'VPIS + Moodle in one place')+seg('cv',st.cv,['day','week','month'])+courseLine()+
+  (st.cv==='day'?classDay():st.cv==='week'?classWeek():classMonth());
+}
+function dayItems(ds){
+ const ss=sessionsOn(ds), cs=careerOn(ds);
+ const all=ss.map(o=>({k:'s',o,s:hm(o.s),e:hm(o.e)})).concat(cs.map(x=>({k:'c',x,s:hm(x.s),e:hm(x.s)})));
+ all.sort((a,b)=>a.s-b.s);return all;
+}
+function classDay(){
+ const ds=st.cd, mon=monday(ds);
+ const strip=`<div class="strip">${[0,1,2,3,4].map(i=>{const d=addDays(mon,i);const has=sessionsOn(d).some(o=>o.status!=='confirmed');
+  return `<button class="${d===ds?'on':''}" data-a="cday" data-v="${d}" aria-label="${fL(d)}${has?', has a change':''}" aria-pressed="${d===ds}">${has?`<span class="mk">${I.alert}</span>`:''}<span class="w">${WD[S.lang][dow(d)]}</span><span class="n">${ymd(d)[2]}</span></button>`;}).join('')}</div>`;
+ const items=dayItems(ds);
+ let body='';
+ if(HOL[ds])body+=`<div class="note info">${pill('holiday')} ${HOL[ds]} – public holiday</div>`;
+ if(SCH.hasVpis&&!SCH.hasMoodle)body+=`<div class="note info">Add your Moodle file to check these classes for changes.</div>`;
+ else if(moodleStart()&&ds<moodleStart())body+=`<div class="note warn">Your Moodle file starts on ${fS(moodleStart())}, so changes before that date cannot be checked.</div>`;
+ if(!items.length&&!HOL[ds])body+=`<div class="empty">${t('noClasses')}</div>`;
+ let lastEnd=null;
+ items.forEach(it=>{
+  if(it.k==='s'){
+   const active=it.o.status!=='cancelled';
+   if(lastEnd!==null&&active)body+=freeGap(lastEnd,it.s);
+   body+=clsCard(it.o);
+   if(active)lastEnd=Math.max(lastEnd||0,it.e);
+  } else body+=careerCard(it.x);
+ });
+ return strip+dnav('c',fL(ds),ds===NOW_DATE?t('today'):'')+`<div class="list" id="swipe">${body}</div>`;
+}
+function classWeek(){
+ const mon=monday(st.cd);let h='';
+ if(moodleStart()&&addDays(mon,6)<moodleStart())h+=`<div class="note warn">Your Moodle file starts on ${fS(moodleStart())} – changes in this week cannot be checked.</div>`;
+ for(let i=0;i<7;i++){
+  const d=addDays(mon,i), items=dayItems(d), nchg=items.filter(x=>x.k==='s'&&x.o.status!=='confirmed').length, ncls=items.filter(x=>x.k==='s').length;
+  h+=`<div class="wday"><button class="wday-h ${d===NOW_DATE?'tod':''}" data-a="cday" data-v="${d}"><span>${fL(d)}${d===NOW_DATE?' · '+t('today'):''}</span><small>${nchg?`<span style="color:#b42318;display:inline-flex;gap:3px;align-items:center">${I.alert}${nchg} ${nchg===1?'change':'changes'}</span> · `:''}${ncls} ${ncls===1?'class':'classes'} ${I.right}</small></button><div class="wrows">`;
+  if(HOL[d])h+=`<div class="wempty">${pill('holiday')} ${HOL[d]}</div>`;
+  if(!items.length&&!HOL[d])h+=`<div class="wempty">No classes</div>`;
+  items.forEach(it=>{
+   if(it.k==='s'){const o=it.o;const act=o.change?`data-a="change" data-v="${esc(o.change)}"`:`data-a="class" data-v="${esc(o.key)}"`;
+    h+=`<button class="wrow st-${o.status}" ${act}><span class="wt">${o.s}–${o.e}${o.oldE?`<br><span class="was">${t('was')} ${o.oldE}</span>`:''}</span><span class="wc"><span class="wn">${C[o.c].name}</span><span class="wm" style="display:block">${fmtL(o.f)} · Room ${roomTxt(o)}${o.note?' · '+o.note:''}</span>${o.status!=='confirmed'||o.online?`<span class="pills">${o.status!=='confirmed'?pill(o.status):''}${o.online?pill('online'):''}</span>`:''}</span></button>`;}
+   else h+=`<div class="wrow"><span class="wt">${it.x.s}</span><span class="wc"><span class="wn" style="font-weight:500">${it.x.t}</span><span class="wm" style="display:block">Career Service · optional</span></span></div>`;
+  });
+  h+=`</div></div>`;
+ }
+ const due=allDue().filter(x=>x.d>=mon&&x.d<=addDays(mon,6));
+ h+=`<h3 class="sec-h" style="margin-top:8px">${I.flag}Due this week <span style="font-weight:500;color:#5b6675;font-size:12.5px">· deadlines, not classes</span></h3>`+(due.length?`<div class="wday" style="border-color:#c9bdf5"><div class="wrows">${due.map(x=>`<button class="wrow" data-a="item" data-v="${esc(x.id)}"><span class="wt">${WD[S.lang][dow(x.d)]} ${x.time}</span><span class="wc"><span class="wn">${x.c?C[x.c].short+' – ':''}${esc(x.t)}</span><span class="wm" style="display:block">${KIND[x.kind]}${x.sample?' · sample data':''}${x.cond?' · only if you missed the session':''}</span><span class="pills">${cdPill(x.abs)}</span></span></button>`).join('')}</div></div>`:`<div class="wempty note">Nothing due this week.</div>`);
+ return dnav('c',weekLabel(mon),mon===monday(NOW_DATE)?'This week':'')+`<div class="list">${h}</div>`;
+}
+function monthGrid(ds,cellFn,selDate){
+ const[y,m]=ymd(ds);const first=`${y}-${String(m).padStart(2,'0')}-01`;const start=monday(first);
+ let h=`<div class="mgrid">${[1,2,3,4,5,6,0].map(i=>`<div class="mh">${WD[S.lang][i]}</div>`).join('')}`;
+ for(let i=0;i<42;i++){const d=addDays(start,i);const[,mm2]=ymd(d);
+  if(i>=35&&mm2!==m)break;
+  if(mm2!==m){h+=`<div class="mcell out"></div>`;continue;}
+  const wd=dow(d);h+=cellFn(d,`mcell ${wd===0||wd===6?'we':''} ${d===NOW_DATE?'tod':''} ${d===selDate?'sel':''}`);}
+ return h+`</div>`;
+}
+function classMonth(){
+ const[y,m]=ymd(st.cd);
+ const grid=monthGrid(st.cd,(d,cls)=>{const ss=sessionsOn(d);const chg=ss.some(o=>o.status!=='confirmed');
+  return `<button class="${cls}" data-a="cday" data-v="${d}" aria-label="${fL(d)}: ${ss.length} classes${chg?', change':''}${HOL[d]?', holiday':''}"><span class="dn">${ymd(d)[2]}</span>${ss.length?`<span class="dm">${ss.length}×</span>`:''}${chg?`<span class="dx">${I.alert}</span>`:''}${HOL[d]?'<span class="dh">Hol.</span>':''}</button>`;},st.cd);
+ return dnav('c',`${MOL[S.lang][m-1]} ${y}`,'')+grid+`<div class="legend"><span><b style="color:#2357d6">3×</b> = number of classes</span><span><span class="dx">${I.alert}</span> = change or conflict</span><span>Tap a day to open it</span></div>`;
+}
+
+/* ============ CHANGES ============ */
+function vChanges(){
+ const list=visChanges().slice();
+ let h=`<div class="note">The app compares <b>VPIS</b> (official timetable) with <b>Moodle</b> (course pages). Every place where they disagree is listed here, by date.</div>`;
+ if(!store.hasAny())return hdr(t('changes'),t('changesSub'))+`<div class="list">${emptyCard('Changes are found by comparing your VPIS timetable with your Moodle calendar.')}</div>`;
+ if(!SCH.hasVpis||!SCH.hasMoodle)h+=`<div class="note warn">Add both files to find changes – the app needs VPIS <b>and</b> Moodle to compare.</div>`;
+ if(!list.length)h+=`<div class="empty">No changes for your courses.</div>`;
+ list.forEach(c=>{h+=`<button class="card st-${c.kind}" data-a="change" data-v="${esc(c.id)}">
+  <div class="r1"><span class="pills">${pill(c.kind)}${c.online?pill('online'):''}</span>${S.read[c.id]?'':'<span class="unread">New</span>'}</div>
+  <div class="ttl">${c.title}</div><div class="meta">${c.when}</div>
+  <div class="src">${I.check} ${c.dates.length>1?c.dates.length+' dates · ':''}found by comparing your files</div></button>`;});
+ return hdr(t('changes'),t('changesSub'))+`<div class="list">${h}</div>`;
+}
+function vChange(id){
+ const c=CH.find(x=>x.id===id);
+ if(!c)return hdr(t('whatChanged'),'')+`<div class="list"><div class="empty">This change is no longer in your files.</div></div>`;
+ return hdr(t('whatChanged'),C[c.c].name)+`<main class="pad">
+  <div class="pills">${pill(c.kind)}${c.online?pill('online'):''}</div>
+  <h2 class="dt">${c.title}</h2><div class="meta">${c.when}</div>
+  <div class="ba"><div class="box"><span class="lab">${t('before')}</span>${c.before}</div><div class="arr">${I.right}</div><div class="box hl"><span class="lab">${t('now')}</span>${c.now}</div></div>
+  <h3 class="sec-h">${t('whoSays')}</h3>
+  <div class="tblwrap"><table class="cmp"><thead><tr><th></th><th>VPIS<small>official timetable</small></th><th>Moodle<small>course page</small></th></tr></thead><tbody>
+  ${c.rows.map(r=>`<tr class="${r[3]?'diff':''}"><th scope="row">${r[3]?'≠ ':''}${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="legend" style="padding:6px 2px 0">≠ marks a row where the two sources disagree</div>
+  <h3 class="sec-h">${t('meaning')}</h3><p class="para">${c.meaning}</p>
+  <div class="detected">${I.clock}<span>Found ${t('byComparing')} files${c.found?' (last added '+fmtStamp(c.found)+')':''}. Neither source is reliable on its own, so the app shows both.</span></div>
+  <div class="actions"><button class="btn btn-blue btn-wide" data-a="gotit" data-v="${esc(id)}">${I.check}${t('gotIt')}</button><button class="btn btn-ghost btn-wide" data-a="addcal">${I.cal}${t('addCal')}</button></div>
+ </main>`;
+}
+function vClass(key){
+ const o=getSess(key);
+ if(!o)return hdr(t('myClasses'),'')+`<div class="list"><div class="empty">This class is no longer in your files.</div></div>`;
+ const r=S.rem.classes;const remTxt=!r.on?'Off':`${mm(hm(o.s)-r.timing)} (${r.timing} min before) · ${CHL[r.ch]}`;
+ return hdr(C[o.c].name,fL(o.date))+`<main class="pad">
+  <div class="pills">${pill(o.status)}${o.online?pill('online'):''}</div>
+  <h2 class="dt">${C[o.c].long}</h2>
+  <dl class="kv" style="margin-top:14px">
+   <dt>Date</dt><dd>${fL(o.date)}</dd>
+   <dt>Time</dt><dd>${o.s}–${o.e}</dd>
+   <dt>Format</dt><dd>${fmtL(o.f)}${o.note?' · '+o.note:''}</dd>
+   <dt>Room</dt><dd>${roomTxt(o)}</dd>
+   <dt>Sources</dt><dd>${srcHtml(o)}</dd>
+   ${o.remark?`<dt>Note in VPIS</dt><dd>${esc(o.remark)}</dd>`:''}
+   <dt>Reminder</dt><dd>${remTxt}</dd>
+  </dl>
+  ${o.change?`<div class="actions"><button class="btn btn-orange btn-wide" data-a="change" data-v="${esc(o.change)}">${t('seeChanged')}</button></div>`:''}
+  <div class="actions"><button class="btn btn-ghost btn-wide" data-a="addcal">${I.cal}${t('addCal')}</button></div>
+ </main>`;
+}
+
+/* ============ EXAMS & PROJECTS ============ */
+function vExams(){
+ if(!store.hasAny())return hdr(t('exams'),'Never mixed with your classes')+`<div class="list">${emptyCard('Deadlines come from your Moodle calendar. Exams are not in either file yet, so sample exams are shown once you add your files.')}</div>`;
+ return hdr(t('exams'),'Never mixed with your classes')+seg('ev',st.ev,['list','day','week','month'])+
+  (st.ev==='list'?exList():st.ev==='day'?exDay():st.ev==='week'?exWeek():exMonth());
+}
+function dueCard(x){
+ return `<button class="card" data-a="item" data-v="${esc(x.id)}">
+  <div class="r1"><span class="kind">${KIND[x.kind]}${x.c?' · '+C[x.c].short:''}</span>${cdPill(x.abs)}</div>
+  <div class="ttl">${esc(x.t)}</div>
+  <div class="meta">${fS(x.d)} · ${x.time}${x.end?'–'+x.end:''}${x.place?' · '+x.place:''}</div>
+  <div class="src">${x.sample?`<span class="pill p-sample">SAMPLE DATA</span>`:`<span class="srcb">MOODLE</span>`}${x.cond?' Only if you missed the session':''}</div>
+ </button>`;
+}
+function exList(){
+ const all=allDue(), up=all.filter(x=>x.abs>=NOW), past=all.filter(x=>x.abs<NOW);
+ const isEx=x=>x.kind==='exam'||x.kind==='registration';
+ const ex=up.filter(isEx), pr=up.filter(x=>!isEx(x)), nx=up[0];
+ let h='';
+ if(nx)h+=`<button class="nextup" data-a="item" data-v="${esc(nx.id)}"><div class="r1"><span class="k">${t('nextUp')}</span>${cdPill(nx.abs)}</div><div class="ttl">${nx.c?C[nx.c].short+' – ':''}${nx.t}</div><div class="meta">${fL(nx.d)} · ${nx.time}${nx.place?' · '+nx.place:''}</div></button>`;
+ h+=`<h3 class="sec-h">${I.flag}${t('projects')}</h3>`;
+ h+=pr.length?pr.map(dueCard).join(''):`<div class="empty">Nothing due.</div>`;
+ const hm2=hiddenMakeup();
+ if(hm2)h+=`<div class="hidden-note"><span>${hm2} make-up video deadline${hm2>1?'s':''} hidden (only if you missed a session)</span><button class="textbtn" data-a="showmakeup">Show</button></div>`;
+ h+=`<h3 class="sec-h">${I.cap}${t('examsH')} <span class="pill p-sample">SAMPLE DATA</span></h3>`;
+ h+=`<div class="samplebar">Neither VPIS nor Moodle contains exam dates yet. These exams are invented examples to show how the app would work.</div>`;
+ h+=ex.map(dueCard).join('');
+ if(past.length)h+=`<button class="textbtn" data-a="togglepast">${st.showPast?'Hide':'Show'} ${t('pastH').toLowerCase()} (${past.length})</button>`+(st.showPast?past.map(dueCard).join(''):'');
+ return `<div class="list">${h}</div>`;
+}
+function exDay(){
+ const ds=st.ed, items=allDue().filter(x=>x.d===ds);
+ return dnav('e',fL(ds),ds===NOW_DATE?t('today'):'')+`<div class="list" id="swipe">${items.length?items.map(dueCard).join(''):`<div class="empty">Nothing due on this day.</div>`}</div>`;
+}
+function exWeek(){
+ const mon=monday(st.ed);let h='';const all=allDue();
+ for(let i=0;i<7;i++){const d=addDays(mon,i), items=all.filter(x=>x.d===d);
+  h+=`<div class="wday"><button class="wday-h ${d===NOW_DATE?'tod':''}" data-a="eday" data-v="${d}"><span>${fL(d)}${d===NOW_DATE?' · '+t('today'):''}</span><small>${items.length} due ${I.right}</small></button><div class="wrows">`;
+  h+=items.length?items.map(x=>`<button class="wrow" data-a="item" data-v="${esc(x.id)}"><span class="wt">${x.time}</span><span class="wc"><span class="wn">${x.c?C[x.c].short+' – ':''}${x.t}</span><span class="wm" style="display:block">${KIND[x.kind]}${x.sample?' · sample data':''}${x.cond?' · only if you missed the session':''}</span><span class="pills">${cdPill(x.abs)}</span></span></button>`).join(''):`<div class="wempty">Nothing due</div>`;
+  h+=`</div></div>`;}
+ const sun=addDays(mon,6);const[,m1,d1]=ymd(mon),[,m2,d2]=ymd(sun);
+ return dnav('e',m1===m2?`${dd(d1)}–${dd(d2)} ${MO[S.lang][m1-1]}`:`${dd(d1)} ${MO[S.lang][m1-1]} – ${dd(d2)} ${MO[S.lang][m2-1]}`,mon===monday(NOW_DATE)?'This week':'')+`<div class="list">${h}</div>`;
+}
+function exMonth(){
+ const[y,m]=ymd(st.ed);const all=allDue();
+ const grid=monthGrid(st.ed,(d,cls)=>{const items=all.filter(x=>x.d===d);const ex=items.some(x=>x.kind==='exam');
+  return `<button class="${cls}" data-a="eday" data-v="${d}" aria-label="${fL(d)}: ${items.length} due"><span class="dn">${ymd(d)[2]}</span>${items.length?`<span class="dm" style="color:#5b3fc4">◆${items.length}</span>`:''}${ex?'<span class="dh">Exam</span>':''}</button>`;},st.ed);
+ return dnav('e',`${MOL[S.lang][m-1]} ${y}`,'')+grid+`<div class="legend"><span><b style="color:#5b3fc4">◆2</b> = items due that day</span><span>Tap a day to open it</span></div>`;
+}
+function vItem(id){
+ const x=findItem(id);
+ if(!x)return hdr(t('exams'),'')+`<div class="list"><div class="empty">This item is no longer in your files.</div></div>`;const plan=remPlan(x);const r=S.rem[plan.type];
+ return hdr(x.t,x.c?C[x.c].long:'All courses')+`<main class="pad">
+  ${x.sample?`<div class="samplebar" style="margin-bottom:12px"><b>Sample data.</b> No exam dates exist in VPIS or Moodle yet – this entry is an invented example.</div>`:''}
+  <div class="r1"><span class="kind">${KIND[x.kind]}${x.c?' · '+C[x.c].short:''}</span>${cdPill(x.abs)}</div>
+  <h2 class="dt">${x.t}</h2>
+  <dl class="kv" style="margin-top:14px">
+   <dt>${x.kind==='exam'||x.kind==='presentation'&&x.end?'When':'Due'}</dt><dd>${fL(x.d)}, ${x.time}${x.end?'–'+x.end:''}</dd>
+   <dt>Time left</dt><dd>${cdown(x.abs).txt}</dd>
+   ${x.place?`<dt>Place</dt><dd>${x.place}</dd>`:''}
+   ${x.desc?`<dt>Details</dt><dd>${x.desc}</dd>`:''}
+   ${x.cond?`<dt>Note</dt><dd>Only if you missed the session.</dd>`:''}
+   <dt>Source</dt><dd>${x.sample?'Sample data':x.src}</dd>
+  </dl>
+  <h3 class="sec-h">${I.bell}${t('reminders')} <span style="font-weight:500;color:#5b6675;font-size:13px">${r.on?CHL[r.ch]:'Off'}</span></h3>
+  ${r.on?`<ul class="rem">${plan.list.map(p=>`<li>${I.clock}<span>${p[0]}<br><small style="color:#5b6675">${fAbs(p[1])}</small></span><span class="rs">${p[1]<NOW?'sent':'planned'}</span></li>`).join('')}</ul>`:`<div class="note">Reminders for this type are off. Turn them on in Settings.</div>`}
+  <div class="actions">
+   ${!x.sample&&x.src==='Moodle'?`<a class="btn btn-blue btn-wide" href="${esc((x.c&&C[x.c]&&C[x.c].moodleLink)||'https://elearning.fh-swf.de/')}" target="_blank" rel="noopener"><span class="ext">${I.ext}Open in Moodle</span></a>`:''}
+   <button class="btn btn-ghost btn-wide" data-a="addcal">${I.cal}${t('addCal')}</button>
+  </div>
+ </main>`;
+}
+
+/* ============ NOTIFICATIONS ============ */
+function notifList(){
+ const tm=S.rem.classes.timing;const N=[];
+ const ch=visChanges().filter(c=>c.kind==='cancelled'&&c.dates.some(d=>d>=NOW_DATE))[0];
+ if(ch){const d=ch.dates.find(d=>d>=NOW_DATE);N.push({type:'changes',c:ch.c,at:NOW-75,kind:'Change alert',title:ch.title+(d===NOW_DATE?' today':' on '+fS(d)),body:ch.when+'. Listed in VPIS, missing in Moodle. Tap to see what changed.',go:['change',ch.id]});}
+ const nc=nextClass();
+ if(nc)N.push({type:'classes',c:nc.c,at:absm(nc.date,hm(nc.s)-tm),kind:'Class reminder',title:`${C[nc.c].name} in ${tm} min`,body:`${nc.s}–${nc.e} · Room ${roomTxt(nc)}${nc.note?' · '+nc.note:''} · ${nc.status==='changed'?'changed (was '+(nc.oldE||'')+')':'no changes'}`,go:nc.change?['change',nc.change]:['class',nc.key]});
+ for(let i=0,f=null;i<60&&!f;i++){const ds=addDays(NOW_DATE,i);f=sessionsOn(ds).find(o=>o.status==='changed'&&absm(ds,o.s)>NOW&&(!nc||o.key!==nc.key));
+  if(f)N.push({type:'classes',c:f.c,at:absm(f.date,hm(f.s)-tm),kind:'Class reminder',title:`${C[f.c].short} ${(f.label||fmtL(f.f)).toLowerCase()} in ${tm} min – changed`,body:`${f.s}–${f.e}${f.oldE?' (was '+f.oldE+')':''} · ${roomTxt(f)}${f.online?' (hybrid)':''}`,go:['change',f.change]});}
+ const nextRem=x=>{const p=remPlan(x).list.find(p=>p[1]>NOW);if(!p)return null;const w={'7 days before':'in 7 days','1 day before':'tomorrow','3 hours before':'in 3 hours','Morning of the exam':'today'}[p[0]]||'';return{at:p[1],w};};
+ const due=allDue().filter(x=>x.abs>NOW&&!x.cond);
+ const sub=due.find(x=>x.kind==='submission'), pres=due.find(x=>x.kind==='presentation');
+ [[sub,'Project reminder','due'],[pres,'Presentation reminder','due']].forEach(([x,kind,verb])=>{if(!x)return;const r=nextRem(x);if(!r)return;
+  N.push({type:'projects',c:x.c,at:r.at,kind,title:`${x.c?C[x.c].short+' ':''}${x.t} ${verb} ${r.w}`,body:`${fS(x.d)}, ${x.time} · Moodle`,go:['item',x.id]});});
+ const WHEN={'7 days before':'in 7 days','1 day before':'tomorrow','Morning of the exam':'today'};
+ const exS=EXAMS.filter(x=>x.kind==='exam').map(x=>findItem(x.id)).sort((a,b)=>a.abs-b.abs)[0], reg=EXAMS.find(x=>x.kind==='registration');
+ if(reg){const it=findItem(reg.id),p=remPlan(it).list.find(p=>p[1]>NOW);if(p)N.push({type:'exams',c:null,at:p[1],kind:'Exam registration reminder',sample:true,title:`${reg.t} ${WHEN[p[0]]}`,body:`${fS(reg.d)}, ${reg.time} · sample data`,go:['item',reg.id]});}
+ if(exS)remPlan(exS).list.filter(p=>p[1]>NOW).forEach(p=>N.push({type:'exams',c:exS.c,at:p[1],kind:'Exam reminder',sample:true,
+  title:`Exam ${WHEN[p[0]]}: ${C[exS.c]?C[exS.c].name:exS.t}`,body:`${fS(exS.d)}, ${exS.time}${exS.place?' · '+exS.place:''} · sample data`,go:['item',exS.id]}));
+ return N.filter(n=>(!n.c||courseOn(n.c))&&S.rem[n.type].on);
+}
+function ncard(n){return `<button class="ncard" data-a="ngo" data-v="${esc(n.go[0]+':'+n.go[1])}"><div class="nh"><span class="ap">ST</span><span class="ntype">${n.kind}</span><span class="nt">${n.at<=NOW?mm(n.at%1440):fAbs(n.at)}</span></div><div class="ntitle">${n.title}</div><div class="nbody">${n.body}</div></button>`;}
+function vNotifs(){
+ const N=notifList(), push=N.filter(n=>S.rem[n.type].ch==='push'), mail=N.filter(n=>S.rem[n.type].ch!=='push');
+ const nowP=push.filter(n=>n.at<=NOW&&n.at>NOW-1440), later=push.filter(n=>n.at>NOW);
+ let h=`<div class="lock" aria-label="Lock screen preview"><div class="lt">${mm(NOW_MIN)}</div><div class="ld">${fL(NOW_DATE)}</div>
+  ${nowP.length?nowP.map(ncard).join(''):`<div class="ncard" style="text-align:center;color:#5b6675">${store.hasAny()?'No push notifications right now.':'Add your calendars to get reminders.'}</div>`}</div><div class="list">`;
+ if(later.length)h+=`<h3 class="sec-h">${I.clock}Scheduled push notifications</h3>`+later.map(n=>`<button class="sched" data-a="ngo" data-v="${esc(n.go[0]+':'+n.go[1])}"><div class="when">${n.kind} · ${fAbs(n.at)}${n.sample?' · <span class="pill p-sample">SAMPLE</span>':''}</div><div class="ntitle">${n.title}</div><div class="nbody">${n.body}</div></button>`).join('');
+ ['daily','weekly'].forEach(ch=>{const items=mail.filter(n=>S.rem[n.type].ch===ch);if(!items.length)return;
+  h+=`<h3 class="sec-h">${I.mail}Email digest preview</h3><div class="digest"><div class="dh">${I.mail}<span><b>${ch==='weekly'?'Your weekly digest':'Your daily digest'}</b><small>${ch==='weekly'?'Every Sunday, 18:00 · next: '+fS(addDays(NOW_DATE,((7-dow(NOW_DATE))%7)||(NOW_MIN>=1080?7:0))):'Every day, 07:00 · next: '+fS(NOW_MIN<420?NOW_DATE:addDays(NOW_DATE,1))}</small></span></div><ul>${items.map(n=>`<li><b>${n.kind}:</b> ${n.title}</li>`).join('')}</ul></div>`;
+  if(ch==='weekly'&&items.some(n=>n.type==='changes'))h+=`<div class="note warn">Change alerts in a weekly digest can arrive after the change happened. Tip: keep push on for changes.</div>`;
+ });
+ h+=`<div class="note">Mock-up only – the prototype does not send real notifications or emails. Change the channel in Settings › Reminders.</div></div>`;
+ return hdr(t('notifications'),'Preview')+h;
+}
+
+/* ============ SETTINGS ============ */
+function swc(id,on,label){return `<span class="onoff" aria-hidden="true">${on?'On':'Off'}</span><label class="sw"><input type="checkbox" data-set="${id}" ${on?'checked':''} aria-label="${label}"><span></span></label>`;}
+function chSel(type){const r=S.rem[type];return `<select data-set="rem:${type}:ch" aria-label="Channel">${Object.keys(CHL).map(k=>`<option value="${k}" ${r.ch===k?'selected':''}>${CHL[k]}</option>`).join('')}</select>`;}
+function vSettings(){
+ const chs=Object.values(S.rem).map(r=>r.ch);const deliv=chs.every(c=>c===chs[0])?chs[0]:'mixed';
+ const RT=[['classes','Classes','Before each class, incl. room and changes',[[10,'10 min before'],[15,'15 min before'],[30,'30 min before'],[60,'1 hour before']]],
+  ['changes','Schedule changes','Class changed, moved or cancelled',[['instant','Instantly'],['daily','Once a day, 07:00']]],
+  ['exams','Exams','Incl. exam registration deadlines',[['7d1dm','7 days, 1 day, morning of exam'],['1dm','1 day, morning of exam'],['m','Morning of exam only']]],
+  ['projects','Projects & presentations','Submissions and presentations',[['7d1d3h','7 days, 1 day, 3 hours before'],['1d3h','1 day, 3 hours before'],['3h','3 hours before only']]]];
+ const opt=[['push','Push notifications','Instant, on your phone'],['daily','Daily email digest','Every day at 07:00'],['weekly','Weekly email digest','Every Sunday at 18:00']];
+ let h=`<h3 class="sec-h">${I.cal}Semester and calendars</h3><button class="linkrow" data-a="semester" style="margin-bottom:8px">${semLabel()}<span class="calstat" style="font-weight:500;color:#5b6675;font-size:13px">Change</span><span class="chev" style="margin-left:6px">${I.right}</span></button><button class="linkrow" data-a="import">VPIS + Moodle files<span class="calstat">${calChips()}</span><span class="chev" style="margin-left:6px">${I.right}</span></button>`;
+ h+=`<h3 class="sec-h">${I.bell}${t('delivery')}</h3><div class="grp" role="radiogroup">`+opt.map(o=>`<label class="radio ${deliv===o[0]?'sel':''}"><input type="radio" name="deliv" data-set="deliv" value="${o[0]}" ${deliv===o[0]?'checked':''}><span>${o[1]}<small>${o[2]}</small></span></label>`).join('')+
+  (deliv==='mixed'?`<div class="row"><span class="rl"><small>Mixed – set per type below.</small></span></div>`:'')+`</div>`;
+ h+=`<h3 class="sec-h">${t('reminders')}</h3><div class="grp">`+RT.map(r=>{const v=S.rem[r[0]];return `<div class="row"><span class="rl">${r[1]}<small>${r[2]}</small></span>${swc('rem:'+r[0]+':on',v.on,r[1]+' reminders')}</div>`+
+  (v.on?`<div class="rowsub"><label>Timing<select data-set="rem:${r[0]}:timing">${r[3].map(o=>`<option value="${o[0]}" ${String(v.timing)===String(o[0])?'selected':''}>${o[1]}</option>`).join('')}</select></label><label>Channel${chSel(r[0])}</label></div>`:'');}).join('')+`</div>`;
+ h+=`<button class="linkrow" data-a="notifs" style="margin-top:8px">${I.bell}Preview notifications<span class="chev">${I.right}</span></button>`;
+  h+=`<h3 class="sec-h">${t('other')}</h3><div class="grp">
+  <div class="row"><span class="rl">Demo date for user tests<small>Freeze the app at Mon 16 Nov 2026, 07:45 (Sprint 2 test scenario)</small></span>${swc('demoClock',S.demoClock,'Demo date for user tests')}</div>
+  <div class="row"><span class="rl">Hide Career Service events<small>${CAREER.length} events in your Moodle file (talks, fairs, programmes)</small></span>${swc('hideCareer',S.hideCareer,'Hide Career Service events')}</div>
+  <div class="row"><span class="rl">Show make-up video deadlines<small>Only needed if you missed a session</small></span>${swc('showMakeup',S.showMakeup,'Show make-up video deadlines')}</div>
+  <div class="row"><span class="rl">${t('langLabel')}<small>German: main labels only in this prototype</small></span><span class="lang">${['en','de'].map(l=>`<button data-a="lang" data-v="${l}" class="${S.lang===l?'on':''}" aria-pressed="${S.lang===l}">${l.toUpperCase()}</button>`).join('')}</span></div></div>`;
+ h+=`<h3 class="sec-h">${t('about')}</h3><div class="grp"><ul class="about">
+  <li>Classes, rooms and holidays come from your <b>VPIS</b> file; deadlines and session updates from your <b>Moodle</b> file. Changes are found by comparing the two.</li>
+  <li>Your files are read on this device and kept only in this browser – one VPIS and one Moodle file per semester. The semester is detected from the files.</li>
+  <li>The app uses today’s date. For user tests, turn on <b>Demo date</b> above to freeze it at Mon 16 Nov 2026, 07:45.</li>
+  <li>Exams and the exam registration deadline are <b>sample data</b> – neither export has exam dates.</li>
+  <li>No login, no live sync, no real notifications.</li>
+ </ul><div class="row"><button class="btn btn-ghost btn-wide" data-a="reset">Reset settings</button></div></div>`;
+ return hdr(t('settings'),'')+`<div class="list">${h}</div>`;
+}
+
+
+/* ============ IMPORT (PB-21) ============ */
+function calChips(){
+ const c=s=>store.info(s)?`<span class="pill p-confirmed">${I.check}${s==='vpis'?'VPIS':'Moodle'}</span>`:`<span class="pill p-past">${s==='vpis'?'VPIS':'Moodle'} – not added</span>`;
+ return c('vpis')+c('moodle');
+}
+function fmtRange(sum){return sum.from?`${fS(sum.from)} – ${fS(sum.to)} ${sum.to.slice(0,4)}`:'—';}
+function fmtStamp(iso){try{const d=new Date(iso);return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '+d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}catch(e){return iso;}}
+const HOWTO={
+ vpis:`<ol><li>Open VPIS and log in.</li><li>Open your personal timetable (“Studium”).</li><li>Use the calendar export (iCal / .ics) and save the file.</li><li>Come back here and tap <b>Choose file</b>.</li></ol><p>Exact menu names may differ – the team will confirm these steps.</p>`,
+ moodle:`<ol><li>Open Moodle and go to <b>Calendar</b>.</li><li>Tap <b>Import or export calendars</b> › <b>Export calendar</b>.</li><li>Events: <b>All</b>. Time period: the <b>longest</b> option, so later deadlines are included.</li><li>Tap <b>Export</b>, then come back here and tap <b>Choose file</b>.</li></ol><p>Exact menu names may differ slightly between Moodle versions.</p>`
+};
+function slotCard(slot){
+ const inf=store.info(slot), m=imp[slot], name=slot==='vpis'?'VPIS timetable':'Moodle calendar';
+ const what=slot==='vpis'?'Classes, rooms and holidays':'Deadlines, session updates and events';
+ let body='', cls='';
+ if(inf){
+  cls='ok';const sm=inf.summary, md=inf.model;
+  const extra=slot==='vpis'
+   ?`<li><span>Classes</span><span>${md.sessions.length} session${md.sessions.length===1?'':'s'} in ${sm.courses} course${sm.courses===1?'':'s'}</span></li><li><span>Holidays</span><span>${md.holidays.length}</span></li>`
+   :`<li><span>Deadlines</span><span>${md.deadlines.length}</span></li><li><span>Sessions</span><span>${md.sessions.length} in ${sm.courses} course${sm.courses===1?'':'s'} (${md.codes.join(', ')})</span></li><li><span>Career</span><span>${md.career.length} Career Service events (hidden by default)</span></li>`;
+  body=`<ul class="facts"><li><span>File</span><span>${esc(inf.fileName)}</span></li><li><span>Events</span><span>${sm.events} read</span></li>${extra}<li><span>Period</span><span>${fmtRange(sm)}</span></li><li><span>Added</span><span>${fmtStamp(inf.importedAt)}</span></li></ul>`;
+  if(inf.warnings.length)body+=`<div class="msg w"><b>Read with warnings</b>${inf.warnings.map(esc).join('<br>')}</div>`;
+ }
+ if(m&&m.type==='error'){cls='err';body+=`<div class="msg e" role="alert"><b>Could not add this file</b>${esc(m.text)}${m.file?`<br><small>File: ${esc(m.file)}</small>`:''}</div>`;}
+ if(m&&m.type==='wrongsem'){cls='err';body+=`<div class="msg e" role="alert"><b>Different semester</b>${esc(m.text)}</div><div class="btns"><button class="btn btn-blue" data-a="semadd">Switch to ${semShort(m.to)} and add it</button></div>`;}
+ if(m&&m.type==='wrong'){cls='err';body+=`<div class="msg e" role="alert"><b>Wrong card</b>${esc(m.text)}</div><div class="btns"><button class="btn btn-blue" data-a="moveslot">Add it as ${m.to==='vpis'?'VPIS timetable':'Moodle calendar'}</button></div>`;}
+ const choose=`<label class="btn ${inf?'btn-ghost':'btn-blue'} filebtn">${I.cal}${inf?'Replace file':'Choose file'}<input type="file" data-file="${slot}" aria-label="Choose ${name} file"></label>`;
+ return `<section class="slot ${cls}" aria-label="${name}">
+  <div class="slot-h"><span class="bi">${slot==='vpis'?I.cal:I.cap}</span><span><b>${name}</b><small>${what}</small></span><span class="slot-state">${inf?pill('confirmed').replace(t('confirmed'),'Added'):'<span class="pill p-past">Not added</span>'}</span></div>
+  ${body}
+  <div class="btns">${choose}${inf?`<button class="btn btn-ghost" data-a="rmslot" data-v="${slot}">Remove</button>`:''}</div>
+  <details class="how"><summary>How do I get this file?</summary>${HOWTO[slot]}</details>
+ </section>`;
+}
+function groupQuestions(){
+ const pg=store.parallelGroups(), g=store.getGroups();
+ if(!pg.vpis.length&&!pg.moodle.length)return'';
+ let h=`<h3 class="sec-h">${I.check}Your groups</h3><div class="note" style="margin-bottom:10px">Your files list some sessions for several groups. Tell us yours once, so you only see your own sessions.</div>`;
+ const q=(slot,key,title,sub,opts)=>{const cur=g[slot][key]||'all';
+  return `<div class="grpq" role="radiogroup" aria-label="${esc(title)}"><h4>${esc(title)}</h4><p>${sub}</p>${opts.concat([{id:'all',label:'Not sure – show all groups',info:''}]).map(o=>`<label class="radio ${cur===o.id?'sel':''}"><input type="radio" name="g-${slot}-${key}" value="${esc(o.id)}" data-grp="${slot}|${esc(key)}" ${cur===o.id?'checked':''}><span>${o.label}${o.info?`<small>${o.info}</small>`:''}</span></label>`).join('')}</div>`;};
+ pg.vpis.forEach(c=>{h+=q('vpis',c.courseKey,c.course.replace(/ - .*/,''),`${fmtL(c.format)} on ${WDL[S.lang][dow(c.options[0].date)]}s · from VPIS`,c.options.map(o=>({id:o.id,label:o.label,info:`${o.start}–${o.end}`})));});
+ pg.moodle.forEach(c=>{const mod=store.model('vpis');const map=mod?CalendarModel.mapCodes([c.code],mod.courses):{};const nm=map[c.code]?mod.courses[map[c.code]].name:c.code;
+  h+=q('moodle',c.code,nm+' – exercise',`${WDL[S.lang][dow(c.options[0].date)]}s · from Moodle`,c.options.map(o=>({id:o.id,label:o.label,info:`${o.start}–${o.end}`+(o.dataIssue?` · ⚠ Moodle entry looks wrong (${o.dataIssue.toLowerCase()})`:'')})));});
+ return h;
+}
+function vImport(){
+ const any=store.hasAny();
+ let h=`<div class="privacy">${I.check}<span><b>Your files stay on this phone.</b> They are read here and ${store.persistent?'saved only in this browser':'not saved (your browser blocks storage – add them again next time)'}. Nothing is uploaded to a server.</span></div>`;
+ h+=`<button class="linkrow" data-a="semester">${I.cal}<span>${semLabel()}<small style="display:block;font-weight:400;color:#5b6675;font-size:12.5px">Files below are for this semester</small></span><span class="calstat" style="font-weight:500;color:#2357d6;font-size:14px">Change</span><span class="chev" style="margin-left:6px">${I.right}</span></button>`;
+ h+=slotCard('vpis')+slotCard('moodle');
+ h+=groupQuestions();
+ if(store.hasAny())h+=`<button class="linkrow" data-a="courses">${I.check}Choose your courses<span class="calstat" style="font-weight:500;color:#5b6675;font-size:13px">${courseCountText()}</span><span class="chev" style="margin-left:6px">${I.right}</span></button>`;
+ h+=`<h3 class="sec-h">${I.ext}Only have a link?</h3><div class="slot"><div style="font-size:14px;color:#4a5563;line-height:1.45">Paste a VPIS or Moodle calendar link to check it.</div>
+  <form class="linkform" id="linkForm"><input id="calLink" type="url" inputmode="url" placeholder="https://…" aria-label="Calendar link" value="${imp.link?esc(imp.link.value):''}"><button class="btn btn-ghost" data-a="checklink" style="min-height:44px;padding:0 14px">Check</button></form>
+  ${imp.link?`<div class="msg ${imp.link.bad?'e':'w'}" role="status">${imp.link.text}</div>`:''}</div>`;
+ h+=`<h3 class="sec-h">For testing</h3><div class="grp"><div class="row"><span class="rl">Use sample files<small>The team's real exports: WiSe 2026/27 (VPIS + Moodle) and SoSe 2026 (VPIS)</small></span><button class="btn btn-ghost" data-a="sample" style="min-height:42px;padding:0 14px;font-size:14px">Load</button></div>${any?`<div class="row"><span class="rl">Remove all files<small>All semesters – deletes them from this browser</small></span><button class="btn btn-ghost" data-a="clearall" style="min-height:42px;padding:0 14px;font-size:14px;color:#b42318">Remove</button></div>`:''}</div>`;
+ h+=`<div class="note" style="margin-top:12px">Accepted: calendar files (<b>.ics</b>) exported from VPIS or Moodle, up to 2 MB. Screenshots, PDFs or Excel files cannot be read.</div>`;
+ return hdr('Your calendars',`Add your VPIS and Moodle files once · ${semShort()}`)+`<div class="list">${h}</div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function readFile(slot,file){
+ if(file.size>2*1024*1024){imp[slot]={type:'error',text:IcsParser.MESSAGES.TOO_LARGE,file:file.name};render(true);return;}
+ const done=text=>handleText(slot,text,file.name);
+ const fail=()=>{imp[slot]={type:'error',text:'The file could not be opened. Please try again.',file:file.name};render(true);};
+ if(file.text)file.text().then(done,fail);
+ else{const r=new FileReader();r.onload=()=>done(String(r.result));r.onerror=fail;r.readAsText(file);}
+}
+function handleText(slot,text,name){
+ const r=store.addFile(slot,text,name);
+ imp.pending=null;
+ if(r.ok){imp[slot]=null;chooseSemester(store.getActive());render(true);
+  toast(`${slot==='vpis'?'VPIS timetable':'Moodle calendar'} added – ${r.summary.events} events read${r.switched?' · '+semLabel(r.semester)+' detected from the file':''}${r.saved===false?' (not saved: browser storage blocked)':''}.`);return;}
+ if(r.code==='WRONG_SEMESTER'){const to=r.fileSemesters[r.fileSemesters.length-1];imp[slot]={type:'wrongsem',text:r.error,to};imp.pending={slot,text,name,sem:to};render(true);return;}
+ if(r.code==='WRONG_SLOT'){imp[slot]={type:'wrong',text:r.error,to:r.wrongSlot};imp.pending={from:slot,to:r.wrongSlot,text,name};}
+ else imp[slot]={type:'error',text:r.error,file:name};
+ render(true);
+}
+function loadSample(){
+ Promise.resolve(window.SAMPLE_ICS?[window.SAMPLE_ICS.vpis,window.SAMPLE_ICS.moodle,window.SAMPLE_ICS.vpisSS2026]:Promise.reject(new Error('missing')))
+  .then(([v,m,ss])=>{store.setActive('SS2026');const c=ss?store.addFile('vpis',ss,'VPIS_SS2026_Studium.ics'):null;chooseSemester('WS2026');const a=store.addFile('vpis',v,'VPIS_WS2026_Studium.ics'),b=store.addFile('moodle',m,'Moodle_icalexport.ics');
+   const pg=store.parallelGroups();pg.vpis.forEach(c=>{const o=c.options.find(o=>o.label==='Group A');if(o)store.setGroup('vpis',c.courseKey,o.id);});
+   pg.moodle.forEach(c=>{if(c.options.some(o=>o.id==='2'))store.setGroup('moodle',c.code,'2');});
+   imp={vpis:null,moodle:null,pending:null,link:imp.link};render(true);toast(`Sample files loaded – WiSe 2026/27: ${a.summary.events} + ${b.summary.events} events${c&&c.ok?`, SoSe 2026: ${c.summary.events} events`:''}. Sample student: ITSM Group A, APM Group 2.`+(S.demoClock?'':' Tip: turn on Demo date in Settings for the 16 Nov test scenario.'));})
+  .catch(()=>toast('Sample files could not be loaded. Please try again.'));
+}
+function checkLink(v){
+ v=(v||'').trim();let u=null;try{u=new URL(v);}catch(e){}
+ if(!u||!/^https?:$/.test(u.protocol)){imp.link={value:v,bad:true,text:'<b>This is not a link.</b>It should start with https://'};render(true);return;}
+ const isM=/elearning\.fh-swf\.de/.test(u.host), isV=/vpis/.test(u.host), secret=/authtoken|token=/i.test(u.search);
+ imp.link={value:v,bad:false,text:`<b>${isM?'Moodle calendar link':isV?'VPIS link':'Link'} recognised – but it can’t be loaded here yet.</b>This prototype has no server, and browsers are not allowed to download VPIS or Moodle data directly. Open the link in your browser to download the .ics file, then add it above with <b>Choose file</b>.${secret?'<br><br>⚠ This link contains your personal access key. Don’t share it with others.':''}`};
+ render(true);
+}
+
+/* ============ MY COURSES ============ */
+function courseCountText(){const L=courseList();return L.total?`${L.enrolled} of ${L.total} enrolled`:'none yet';}
+function courseLine(){const L=courseList();if(!L.total)return'';const part=L.enrolled<L.total;
+ return `<button class="linkrow" data-a="courses" style="margin:10px 16px 0;width:calc(100% - 32px);min-height:46px;font-size:14px;${part?'border-color:#f79009;background:#fffcf5':''}">${I.check}<span>Enrolled in <b>${L.enrolled} of ${L.total}</b> courses</span><span class="calstat" style="color:#2357d6">Change</span><span class="chev" style="margin-left:4px">${I.right}</span></button>`;}
+function courseRow(c){
+ const meta=[c.ects?c.ects+' ECTS':'',c.parts?Catalogue.describeParts(c.parts)+' per week':'',
+  c.file?`${c.sessions} session${c.sessions===1?'':'s'} · ${c.deadlines} deadline${c.deadlines===1?'':'s'} in your files`:(c.fromCatalogue?'Not in your files yet':'')].filter(Boolean).join(' · ');
+ return `<div class="crow ${c.enrolled?'on':''}"><label class="cchk"><input type="checkbox" data-enrol="${esc(c.key)}" ${c.enrolled?'checked':''} aria-label="Enrolled in ${esc(c.name)}"><span aria-hidden="true">${c.enrolled?I.check:''}</span></label>
+  <div class="cinfo"><b>${esc(c.name)}</b>${meta?`<small>${meta}</small>`:''}<span class="cstate">${c.enrolled?'✓ Enrolled':'Not enrolled'}</span></div>
+  <button class="btn ${c.enrolled?'btn-ghost dangertext':'btn-blue'} cbtn" data-a="enrol" data-v="${esc(c.key)}" data-on="${c.enrolled?'0':'1'}">${c.enrolled?'De-enrol':'Enrol'}</button></div>`;
+}
+function vCourses(){
+ const L=courseList();
+ if(!L.total)return hdr('Choose your courses',semLabel())+`<div class="list">${emptyCard('There is no course list for the '+semLabel()+' yet. Add your VPIS file for this semester – its courses will appear here.')}</div>`;
+ let h=`<div class="enrolbar"><div><b>${L.enrolled} of ${L.total} courses</b> enrolled${L.ects?` · ${L.ects} ECTS`:''}</div><small>${semShort()}</small></div>`;
+ h+=`<div class="note">Tick the courses you take this semester. Only these appear in your classes, changes, deadlines and reminders. <b>This does not register you in VPIS</b> – it only changes what this app shows.</div>`;
+ if(L.source)h+=L.sample?`<div class="samplebar"><b>Sample course list.</b> ${esc(L.source)}</div>`:`<div class="note info">${esc(L.source)}</div>`;
+ if(L.sample&&!store.hasAny())h+=`<div class="note info">You can choose your courses now. Their classes appear once you add your VPIS file for the ${semLabel()}.</div>`;
+ h+=L.groups.map(g=>`<section class="cgroup" aria-label="${esc(g.title)}"><h4>${esc(g.title)}</h4>${g.courses.map(courseRow).join('')}</section>`).join('');
+ h+=`<div class="actions"><button class="btn btn-blue btn-wide" data-a="coursesdone">${I.check}Done – show my ${semShort()}</button>${store.hasAny()?'':`<button class="btn btn-ghost btn-wide" data-a="import">${I.cal}Add my files for ${semShort()}</button>`}</div>`;
+ return hdr('Choose your courses',`${semLabel()} · step 2 of 2`)+`<div class="list">${h}</div>`;
+}
+function setEnrol(key,on){
+ const L=courseList();const c=L.groups.flatMap(g=>g.courses).find(x=>x.key===key);
+ enrolMap()[key]=on;render(true);
+ const L2=courseList();toast(`${on?'Enrolled in':'De-enrolled from'} ${c?c.name:'course'} – ${L2.enrolled} of ${L2.total} enrolled${L2.ects?', '+L2.ects+' ECTS':''}.`);
+}
+
+/* ============ SEMESTER ============ */
+function vSemester(){
+ const list=store.semesters(Object.keys(Catalogue.CATALOGUE));
+ let h=`<div class="note"><b>Step 1: choose your semester.</b> Next you pick your courses for it. Each semester keeps its own files and courses, so you can prepare the next semester without losing this one.</div>`;
+ h+=list.map(x=>`<button class="semopt ${x.active?'on':''}" data-a="semset" data-v="${x.id}" aria-pressed="${x.active}"><span class="dotsel" aria-hidden="true"></span><span><b>${x.label}</b><small>${x.files===2?'VPIS + Moodle added':x.files===1?'1 of 2 files added':'No files yet'}</small></span><span class="tags">${x.current?'<span class="pill p-confirmed">'+I.clock+'Current</span>':''}${x.past?'<span class="pill p-past">Past</span>':''}${x.active?'<span class="pill p-online">'+I.check+'Selected</span>':''}</span></button>`).join('');
+ h+=`<div class="note info">Winter semester: 1 Oct – 31 Mar · Summer semester: 1 Apr – 30 Sep. The current semester is chosen automatically${S.demoClock?' (from the demo date)':''}.</div>`;
+ return hdr('Semester','Step 1 of 2')+`<div class="list">${h}</div>`;
+}
+
+/* ============ Nav + render ============ */
+function nav(){
+ const n=unreadCount();
+ const tabs=[['home',I.home,t('home')],['classes',I.cal,t('myClasses')],['changes',I.alert,t('changes')],['exams',I.cap,t('exams')],['settings',I.gear,t('settings')]];
+ const cur=st.stack.length?null:st.tab;
+ return `<nav class="nav" aria-label="Main">${tabs.map(x=>`<button class="${(cur||st.tab)===x[0]?'on':''}" data-a="tab" data-v="${x[0]}" ${(cur||st.tab)===x[0]?'aria-current="page"':''}>${x[1]}<span>${x[2]}</span>${x[0]==='changes'&&n?`<span class="badge" aria-label="${n} unread">${n}</span>`:''}</button>`).join('')}</nav>`;
+}
+let lastScreen='';
+function render(keepScroll){
+ setNow();rebuild();saveS();
+ const top=st.stack[st.stack.length-1];let h;
+ if(top){h=top.k==='courses'?vCourses():top.k==='semester'?vSemester():top.k==='import'?vImport():top.k==='change'?vChange(top.id):top.k==='class'?vClass(top.id):top.k==='item'?vItem(top.id):vNotifs();}
+ else h=({home:vHome,classes:vClasses,changes:vChanges,exams:vExams,settings:vSettings})[st.tab]();
+ document.documentElement.lang=S.lang;
+ document.getElementById('app').innerHTML=h+nav();
+ const key=st.tab+'/'+(top?top.k+top.id:'')+'/'+st.cv+st.ev;
+ if(key!==lastScreen&&!keepScroll)window.scrollTo(0,0);
+ lastScreen=key;bindSwipe();
+}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),2600);}
+function push(k,id){st.stack.push({k,id});render();}
+function stepDate(view,ds,k){
+ if(view==='day')return addDays(ds,k);
+ if(view==='week')return addDays(monday(ds),7*k);
+ let[y,m]=ymd(ds);m+=k;while(m>12){m-=12;y++;}while(m<1){m+=12;y--;}return `${y}-${String(m).padStart(2,'0')}-01`;
+}
+const A={
+ tab:v=>{st.tab=v;st.stack=[];render();},
+ 'go-classes':()=>{st.tab='classes';st.cv='day';st.cd=NOW_DATE;st.stack=[];render();},
+ 'go-exams':()=>{st.tab='exams';st.ev='list';st.stack=[];render();},
+ banner:()=>{const c=changesAhead();if(c.length===1)push('change',c[0].id);else{st.tab='changes';st.stack=[];render();}},
+ cv:v=>{st.cv=v;render();}, ev:v=>{st.ev=v;render();},
+ cday:v=>{st.cd=v;st.cv='day';render();}, eday:v=>{st.ed=v;st.ev='day';render();},
+ cprev:()=>{st.cd=stepDate(st.cv,st.cd,-1);render(true);}, cnext:()=>{st.cd=stepDate(st.cv,st.cd,1);render(true);}, ctoday:()=>{st.cd=NOW_DATE;render(true);},
+ eprev:()=>{st.ed=stepDate(st.ev,st.ed,-1);render(true);}, enext:()=>{st.ed=stepDate(st.ev,st.ed,1);render(true);}, etoday:()=>{st.ed=NOW_DATE;render(true);},
+ class:v=>push('class',v), change:v=>push('change',v), item:v=>push('item',v), notifs:()=>push('notifs',''),
+ ngo:v=>{const[k,id]=v.split(/:(.+)/);push(k,id);},
+ back:()=>{st.stack.pop();render();},
+ gotit:v=>{S.read[v]=true;st.stack.pop();render();toast('Marked as read. You will get a reminder before the session.');},
+ addcal:()=>toast('Added to your phone calendar (demo – nothing is actually saved).'),
+ togglepast:()=>{st.showPast=!st.showPast;render(true);},
+ showmakeup:()=>{S.showMakeup=true;render(true);toast('Make-up video deadlines are now shown.');},
+ lang:v=>{S.lang=v;render(true);toast(v==='de'?'Sprache: Deutsch (Hauptbeschriftungen)':'Language: English');},
+ import:()=>push('import',''),
+ rmslot:v=>{store.remove(v);imp[v]=null;render(true);toast((v==='vpis'?'VPIS':'Moodle')+' file removed from this browser.');},
+ semester:()=>push('semester',''),
+ courses:()=>push('courses',''),
+ enrol:(v,b)=>setEnrol(v,b.dataset.on==='1'),
+ coursesdone:()=>{const L=courseList();st.stack=[];st.tab='home';render();toast(`${semLabel()}: ${L.enrolled} course${L.enrolled===1?'':'s'} enrolled${L.ects?' ('+L.ects+' ECTS)':''}.`);},
+ semset:v=>{chooseSemester(v);const top=st.stack[st.stack.length-1];const next=top&&top.k==='semester';if(next){st.stack.pop();st.stack.push({k:'courses',id:''});}render();toast(`${semLabel(v)} selected`+(next?' – now choose your courses.':'.'));},
+ semadd:()=>{const p=imp.pending;if(!p)return;imp.pending=null;imp[p.slot]=null;chooseSemester(p.sem);handleText(p.slot,p.text,p.name);},
+ moveslot:()=>{const p=imp.pending;if(!p)return;imp.pending=null;imp[p.from]=null;handleText(p.to,p.text,p.name);},
+ sample:()=>loadSample(),
+ clearall:()=>{store.clearAll();imp={vpis:null,moodle:null,pending:null,link:null};render(true);toast('All calendar files removed from this browser.');},
+ checklink:()=>{const el=document.getElementById('calLink');checkLink(el?el.value:'');},
+ reset:()=>{S=defaults();setNow();st={tab:'home',cv:'day',cd:NOW_DATE,ev:'list',ed:NOW_DATE,stack:[],showPast:false};render();toast('Settings reset. Your calendar files are kept.');}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){e.preventDefault();f(b.dataset.v,b);}});
+document.addEventListener('submit',e=>{if(e.target.id==='linkForm'){e.preventDefault();A.checklink();}});
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(el.dataset.file){const f=el.files&&el.files[0];el.value='';if(f)readFile(el.dataset.file,f);return;}
+ if(el.dataset.enrol){setEnrol(el.dataset.enrol,el.checked);return;}
+ if(el.dataset.grp){const[sl,key]=el.dataset.grp.split('|');store.setGroup(sl,key,el.value);render(true);toast('Saved – your schedule will show '+(el.value==='all'?'all groups.':'only your group.'));return;}
+ const k=el.dataset.set;if(!k)return;
+ if(k==='deliv'){Object.keys(S.rem).forEach(x=>S.rem[x].ch=el.value);render(true);
+  toast(el.value==='push'?'Saved – all reminders come as push notifications.':el.value==='daily'?'Saved – all reminders go to your daily email digest (07:00).':'Saved – all reminders go to your weekly email digest (Sundays, 18:00).');return;}
+ const p=k.split(':');
+ if(p[0]==='course'){const ck=k.slice(7);S.courses[ck]=el.checked;render(true);toast(`${C[ck]?C[ck].name:'Course'} ${el.checked?'shown':'hidden'} – ${courseCountText()}.`);return;}
+ else if(p[0]==='rem'){const r=S.rem[p[1]];if(p[2]==='on')r.on=el.checked;else if(p[2]==='timing')r.timing=isNaN(+el.value)?el.value:+el.value;else r.ch=el.value;}
+ else if(k==='demoClock'){S.demoClock=el.checked;setNow();st.cd=st.ed=NOW_DATE;render(true);toast(el.checked?'Demo date on – the app is frozen at Mon 16 Nov 2026, 07:45.':'Demo date off – the app uses today’s date.');return;}
+ else S[k]=el.checked;
+ render(true);toast(t('saved'));
+});
+let sx=null,sy=null;
+function bindSwipe(){const sw=document.getElementById('swipe');if(!sw)return;
+ sw.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
+ sw.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const p=st.stack.length?null:(st.tab==='classes'?'c':'e');if(p)A[p+(dx<0?'next':'prev')]();}},{passive:true});
+}
+render();
+</script>
+</body>
+</html>
